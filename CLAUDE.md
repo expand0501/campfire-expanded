@@ -21,3 +21,14 @@ Local test build derived from Campfire Expanded for GAMMA v2.1.1. Author and lic
 - military_3/talk/intros/intro_joke_ fills the gap at 5 with the consecutive higher-numbered files.
 - stalker_1/talk/intros/intro_joke_ fills the gap at 5 with the consecutive higher-numbered files.
 - stalker_3/talk/jokes/joke_ fills the gap at 20 with the consecutive higher-numbered files.
+
+## Validation
+
+- Original v2.1.1 baseline, Claude Test, Quark, isolated copy claude_campfire_rostok, run 20261204-194100. Loaded l05_bar and completed, but no Duty NPC occupied a target job during the observation window. Result UNCLEAR.
+- Version 2.1.2 passed the workspace static check with seven shared-file override warnings. ZIP integrity verified. All 446 source OGG hashes are present and every shipped numbered file is reachable with the packed Anomaly sound paths.
+- Version 2.1.2 regression and playback are pending MO2 setup and launch. No job or zone edits were included.
+- Version 2.1.2 live link, Claude Test, Quark, save claude_test in Truck Cemetery. Run 20261204-194854 passed basics (3 checks). Run 20261204-195104 passed membership (5), sequence_cleanup (3), hold_pose (1) and prop_cancel (4), with a successful save reload between scenarios.
+- The four regression scenarios use fixtures inside the game. Natural playback at Yanov, Skadovsk and Rostok, and testing in G.A.M.M.A, are pending.
+
+- Single Quark launch 20261204-210647 in Test Profile, v2.1.2 live link, supplied test_yanov, test_rostok, test_zaton, test_kordon and test_swamp. Natural jokes observed at Rostok (Duty), Skadovsk (Loner seat 21), Cordon (Loner), and the Great Swamps (Clear Sky). Yanov's seat 05 and Skadovsk's seat 19 were empty. Yanov seat 09 was occupied by a Freedom NPC inside zone 12481 with use_camp=false. The same NPC registered and played a scheduled joke when the test enabled the job in memory.
+- The Test Profile spawn (Radio_Remastered.5) places table spots 05 and 09 within the 10.02 m jup_a_6_camp_mlr sphere, at 6.61 m and 9.74 m from its center. v2.1.3 applies fixed DLTX overrides for these two reached sections. The packaged override still needs a post-install game check.

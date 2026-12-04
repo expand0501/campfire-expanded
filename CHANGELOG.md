@@ -1,5 +1,9 @@
 # Campfire Expanded changelog
 
+## 2.1.3 test build
+
+- Enable camp participation at Yanov table spots 05 and 09 inside the existing shared camp zone.
+
 ## 2.1.2 test build
 
 - Refresh camp roles after animpoint actions become available.
