@@ -16,9 +16,9 @@ end
 local story_ltx = ini_file("misc\\sound_stories.ltx")
 --' Звуковой менеджер содержит в себе список персонажей, которые могут рассказать историю по ролям.
 class "sound_manager"
-function sound_manager:__init(id)
+function sound_manager:__init(id, members)
 	self.id = tostring(id)
-	self.npc = {}			--'Таблица персонажей, зарегистрированных в саундменеджер
+	self.npc = members or {}
 	self.storyteller = nil	--'Кто является рассказчиком
 	self.story = nil		--'Какую историю будет отыгрывать данный менеджер. Один менеджер умеет отыгрывать только одну историю.
 	self.playing = {}
@@ -27,37 +27,20 @@ function sound_manager:__init(id)
 end
 --' Зарегистрировать НПС.
 function sound_manager:register_npc(npc_id)
-	-- Avoid duplicate registrations; duplicate entries skew reaction selection.
-	for _, entry in pairs(self.npc) do
-		if entry.npc_id == npc_id then return end
-	end
-	self.npc[#self.npc+1] = {npc_id = npc_id}
-	--print_table(self.npc)
+	if npc_id and not self.npc[npc_id] then self.npc[npc_id] = {} end
 end
---' Отрегистрировать нпс
-function sound_manager:unregister_npc(npc_id)
-	--printf("UnRegister sm npc [%s]:[%s]", self.id, npc_id)
 
+function sound_manager:unregister_npc(npc_id)
+	if not npc_id then return end
 	if self.storyteller == npc_id then
 		self:cancel_story()
 		self.storyteller = nil
 	else
 		self:stop_phrase(npc_id)
 	end
-
-	local remove_id = nil
-	for k,v in pairs(self.npc) do
-		if v.npc_id == npc_id then
-			remove_id = k
-			break
-		end
-	end
-	if remove_id ~= nil then
-		table.remove(self.npc, remove_id)
-	end
-	--print_table(self.npc)
+	self.npc[npc_id] = nil
 end
---' Установить нпс, как разказчика.
+
 function sound_manager:set_storyteller(npc_id)
 	self.storyteller = npc_id
 	--printf("Set storyteller sm [%s] = [%s]", self.id, npc_id)
@@ -214,8 +197,7 @@ function sound_manager:update()
 		end
 	else
 		local choices = phrase.who == "reaction" and {}
-		for _, member in ipairs(self.npc) do
-			local npc_id = member.npc_id
+		for npc_id in pairs(self.npc) do
 			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and
 				can_play_theme(npc_id, phrase.theme) and eligible_speaker(npc_id) then
 				if phrase.who == "reaction_all" then
@@ -237,8 +219,8 @@ end
 
 function sound_manager:choose_random_storyteller()
 	local choices = {}
-	for _, member in ipairs(self.npc) do
-		if eligible_speaker(member.npc_id) then choices[#choices + 1] = member.npc_id end
+	for npc_id in pairs(self.npc) do
+		if eligible_speaker(npc_id) then choices[#choices + 1] = npc_id end
 	end
 	self.storyteller = #choices > 0 and choices[math.random(#choices)] or nil
 end

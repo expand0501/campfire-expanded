@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.2.2
+-- Campfire Expanded for GAMMA v2.2.3
 local instrument_start_timeout = 10000
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")
@@ -34,7 +34,6 @@ local camp_states = {
 	},
 }
 
-local action_states = {"story", "guitar", "harmonica"}
 local instrument_themes = {guitar = "play_guitar", harmonica = "play_harmonica"}
 local configured_sequences = {story = story_table, guitar = guitar_table, harmonica = harmonica_table}
 local valid_sequences = {}
@@ -61,14 +60,13 @@ function CCampManager:__init(object)
 	self.id = object:id()
 
 	self.npc = {}
-	self.npc_count = 0
 	
 	-- ��������� ��� ��������� ������. ���������� �������� �������, ��������� ��������� ���������
 	self.director = nil
 	-- ������� ���������
 	self.active_state = "idle"
 	--' ��� ����� ������� ������ �������
-	self.sound_manager = sound_manager.sound_manager("camp" .. self.id)
+	self.sound_manager = sound_manager.sound_manager("camp" .. self.id, self.npc)
 	self.sound_manager_started = true
 	-- ��������� �����
 
@@ -80,7 +78,7 @@ function CCampManager:__init(object)
 end
 -- ����������� ��������� �����
 function CCampManager:update()
-	if self.destroyed or self.npc_count == 0 then
+	if self.destroyed or not next(self.npc) then
 		return
 	end
 	
@@ -257,6 +255,26 @@ function CCampManager:get_camp_action(npc_id)
 	return self.active_state, self.director == npc_id
 end
 -- ��������� ��������� � ����
+local function refresh_roles(member, actions, description)
+	local default_role = type(actions) == "table" and npc_role.listener or npc_role.noone
+	member.story = default_role
+	member.guitar = default_role
+	member.harmonica = default_role
+	if default_role == npc_role.noone then return end
+
+	local armed = description and description .. "_weapon"
+	local guitar = description and description .. "_guitar"
+	local harmonica = description and description .. "_harmonica"
+	for _, action in ipairs(actions) do
+		local name = type(action) == "table" and action.name or action
+		if type(name) == "string" then
+			if name == "sit" or name == description or name == armed then member.story = npc_role.director end
+			if name == "play_guitar" or name == guitar then member.guitar = npc_role.director end
+			if name == "play_harmonica" or name == harmonica then member.harmonica = npc_role.director end
+		end
+	end
+end
+
 function CCampManager:register_npc(npc_id)
 	if self.destroyed then return end
 	local st = npc_id and db.storage[npc_id]
@@ -267,7 +285,8 @@ function CCampManager:register_npc(npc_id)
 	local action_count = type(actions) == "table" and #actions or 0
 	local member = self.npc[npc_id]
 	if member then
-		if member.scheme == scheme and member.actions == actions and member.action_count == action_count then
+		if member.scheme == scheme and member.actions == actions and member.action_count == action_count and
+			member.description == scheme.description then
 			return
 		end
 	else
@@ -278,18 +297,15 @@ function CCampManager:register_npc(npc_id)
 
 		member = {}
 		self.npc[npc_id] = member
-		self.npc_count = self.npc_count + 1
 		st.registred_camp = camp_id
-		self.sound_manager:register_npc(npc_id)
 	end
 
 	-- Animpoint registers again after filling its initially empty action list.
 	member.scheme = scheme
 	member.actions = actions
 	member.action_count = action_count
-	for _, state in ipairs(action_states) do
-		member[state] = self:get_npc_role(npc_id, state)
-	end
+	member.description = scheme.description
+	refresh_roles(member, actions, scheme.description)
 	xr_logic.issue_event(st.object, scheme, "update")
 end
 
@@ -302,53 +318,15 @@ function CCampManager:unregister_npc(npc_id)
 		local meet = st.meet and st.meet.meet_manager
 		if meet then meet.npc_is_camp_director = false end
 	end
-	self.npc[npc_id] = nil
-	self.npc_count = self.npc_count - 1
 	if self.idle_talker == npc_id then self.idle_talker = nil end
 	self.sound_manager:unregister_npc(npc_id)
 
-	if self.director == npc_id or self.npc_count == 0 then
+	if self.director == npc_id or not next(self.npc) then
 		self:reset_to_idle()
 		self:notify_members()
 	end
 end
 
-function CCampManager:get_npc_role(npc_id, state)
-	local st = db.storage[npc_id]
-	local scheme = st and st.active_scheme and st[st.active_scheme]
-	if not scheme then return npc_role.noone end
-
-	local actions = scheme.approved_actions
-	if type(actions) ~= "table" then return npc_role.noone end
-
-	local descr = scheme.description
-	local expected = nil
-	if state == "guitar" then
-		expected = "play_guitar"
-	elseif state == "harmonica" then
-		expected = "play_harmonica"
-	end
-
-	for i = 1, #actions do
-		local action = actions[i]
-		local action_name = type(action) == "table" and action.name or action
-		if type(action_name) == "string" then
-			if expected and (action_name == expected or
-				(descr and action_name == descr .. "_" .. state)) then
-				return npc_role.director
-			elseif state == "story" and (action_name == "sit" or
-				(descr and (action_name == descr or action_name == descr .. "_weapon"))) then
-				return npc_role.director
-			end
-		end
-	end
-
-	if state == "idle" or state == "story" or state == "guitar" or state == "harmonica" then
-		return npc_role.listener
-	end
-	return npc_role.noone
-end
---------------------------------------------------------------------------------
 function CCampManager:shutdown()
 	if self.destroyed then return end
 	self.destroyed = true
@@ -362,8 +340,6 @@ function CCampManager:shutdown()
 		end
 		self.sound_manager:unregister_npc(npc_id)
 	end
-	self.npc = {}
-	self.npc_count = 0
 	self.director = nil
 	self.object = nil
 end

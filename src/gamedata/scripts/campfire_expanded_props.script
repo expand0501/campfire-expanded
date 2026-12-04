@@ -1,0 +1,150 @@
+-- Track both pending and attached props. Borrowed inventory is never released.
+local animation_props = {}
+local prop_request_serial = 0
+
+local function clear_prop(npc_id, section, request)
+	local props = animation_props[npc_id]
+	if props and props[section] == request then
+		props[section] = nil
+		if not next(props) then animation_props[npc_id] = nil end
+	end
+end
+
+local function get_owned_item(npc_id, section, request)
+	local item = request.item_id and level.object_by_id(request.item_id)
+	local parent = item and item:parent()
+	if parent and parent:id() == npc_id and item:section() == section then return item end
+end
+
+local function detach_prop(npc_id, section, request)
+	clear_prop(npc_id, section, request)
+	local item = request.attached and get_owned_item(npc_id, section, request)
+	if item then item:enable_attachable_item(false) end
+
+	if request.created and request.item_id then
+		local prop = alife_object(request.item_id)
+		if prop and prop.parent_id == npc_id and prop:section_name() == section then
+			alife_release_id(request.item_id)
+		end
+	end
+end
+
+local function update_prop(npc_id, section, request)
+	local props = animation_props[npc_id]
+	if not props or props[section] ~= request then return true end
+
+	request.attempts = request.attempts + 1
+	if request.item_id then
+		local item = get_owned_item(npc_id, section, request)
+		if item then
+			item:enable_attachable_item(true)
+			request.attached = true
+			return true
+		end
+	elseif request.attempts <= 12 then
+		local npc = level.object_by_id(npc_id)
+		if npc and npc:alive() then
+			local existing = npc:object(section)
+			if existing then
+				existing:enable_attachable_item(true)
+				request.item_id = existing:id()
+				request.attached = true
+				return true
+			end
+			local prop = alife_create_item(section, npc)
+			if prop then
+				request.item_id = prop.id
+				request.created = true
+				request.attempts = 0
+			end
+		end
+	end
+
+	local limit = request.item_id and 40 or 12
+	if request.attempts >= limit then
+		printf("[Campfire Expanded] Animation prop %s failed for NPC %s", section, npc_id)
+		detach_prop(npc_id, section, request)
+		return true
+	end
+
+	-- The event queue is currently iterating. Only change this event's deadline.
+	ResetTimeEvent(npc_id, request.key, 0.25)
+	return false
+end
+
+local function attach_prop(npc, section)
+	local npc_id = npc:id()
+	local props = animation_props[npc_id]
+	if not props then
+		props = {}
+		animation_props[npc_id] = props
+	end
+	if props[section] then return end
+
+	local item = npc:object(section)
+	if item then
+		item:enable_attachable_item(true)
+		props[section] = {item_id = item:id(), attached = true}
+		return
+	end
+
+	prop_request_serial = prop_request_serial + 1
+	local request = {attempts = 0, key = "campfire_prop_" .. prop_request_serial}
+	props[section] = request
+	CreateTimeEvent(npc_id, request.key, 0.1, update_prop, npc_id, section, request)
+end
+
+local function install_prop_handler()
+	local animation = state_mgr_animation and state_mgr_animation.animation
+	local original = animation and animation.process_special_action
+	if type(original) ~= "function" then
+		printf("[Campfire Expanded] Animation prop handler unavailable")
+		return false
+	end
+	animation.process_special_action = function(self, action, ...)
+		if not action.a and not action.d then
+			return original(self, action, ...)
+		end
+
+		local npc = self.npc
+		if action.a then attach_prop(npc, action.a) end
+		if action.d then
+			local npc_id = npc:id()
+			local props = animation_props[npc_id]
+			local request = props and props[action.d]
+			if request then detach_prop(npc_id, action.d, request) end
+		end
+
+		-- Preserve the upstream handler for sounds, hits and animation callbacks.
+		local other_actions = {}
+		for key, value in pairs(action) do
+			if key ~= "a" and key ~= "d" then other_actions[key] = value end
+		end
+		return original(self, other_actions, ...)
+	end
+	return true
+end
+
+local function clear_npc_props(npc_id)
+	local props = animation_props[npc_id]
+	if not props then return end
+	for section, request in pairs(props) do
+		detach_prop(npc_id, section, request)
+	end
+end
+
+local function on_object_destroyed(object)
+	if object then clear_npc_props(object:id()) end
+end
+
+local function clear_campfire_prop_requests()
+	for npc_id in pairs(animation_props) do clear_npc_props(npc_id) end
+end
+
+local installed = false
+function on_game_start()
+	if installed or not install_prop_handler() then return end
+	installed = true
+	RegisterScriptCallback("game_object_on_net_destroy", on_object_destroyed)
+	RegisterScriptCallback("actor_on_net_destroy", clear_campfire_prop_requests)
+end

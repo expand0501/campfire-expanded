@@ -54,3 +54,13 @@ Test the two installer selections against the packed file manifest. For the game
 - Sound: a rejected teller line retries within a fixed deadline, an unregistered instrument cannot direct a camp, and an unavailable transition can yield to another eligible event. Listener reactions remain best-effort.
 - Validate story definitions once on first use. Missing or nonconsecutive definitions must never enter playback.
 - Navigation: a spot reservation follows the accepted destination and is released on exit. Check two NPCs whose first choice is the same slot.
+- v2.2.2, Test Profile, Quark, one run 20261204-230414 across test_swamp, test_yanov and test_rostok. Eleven PASS, one UNCLEAR, 45 individual checks passed and zero failed. Yanov Freedom table 09, Rostok Duty and Great Swamps Clear Sky all played natural jokes. Yanov table 05 was empty and no Duty NPC occupied a Yanov target job.
+- The Great Swamps profile sample counted two full camp lookups in 30 seconds with 41 online zones at the start. It does not establish a frame-time bottleneck or cover a campfire-point-heavy save. No spatial indexing or broad override rewrite in this build.
+- Static checks and both FOMOD selections passed package validation. All 923 audio hashes match v2.2.1. Optional recording playback and the G.A.M.M.A profile have yet to be checked in game.
+
+## Simplification pass
+
+- Verify one mutable roster is shared by the camp and its sound manager. Transfer, departure and teardown must remove the correct speaker from both consumers. Keep separate rosters for standalone sound managers.
+- Verify one pass over approved actions recognizes both string names and animpoint entries. Repeated registration after the approved list fills refreshes all roles. Preserve the existing director and listener selection rules.
+- Load the upstream animation manager and apply a camp prop wrapper at game start. Confirm that a prop-only action uses the existing ownership and retry behavior, and that a mixed animation action also forwards its non-prop fields to the upstream handler. Keep the existing story and instrument playback regression scenarios.
+- Replaced the two full sound config copies with DLTX edits. Check that the game loads a modified story and the new sound theme, and still exposes the old theme IDs. Simulating both patches over Anomaly’s reference files reproduced every previous sound and story setting.

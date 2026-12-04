@@ -1,5 +1,11 @@
 # Campfire Expanded changelog
 
+## 2.2.3 test build
+
+- Use a shared camp roster for membership and sound playback. Calculate NPC roles in one pass.
+- Use a scoped prop handler with the original animation manager for other animation actions.
+- Extend the stock story and sound configurations through DLTX.
+
 ## 2.2.2 test build
 
 - Retain borrowed props, release exact owned props, and reuse a single timer per request.
