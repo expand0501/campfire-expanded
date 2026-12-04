@@ -46,3 +46,11 @@ The 2.2.1 FOMOD always installs the base mod. The Additional Music checkbox star
 
 Test the two installer selections against the packed file manifest. For the game runner, exercise absent and present options with identical stock registrations, and have the fixture remove a selected file from the simulated VFS to verify fallback. Installing over an older merged copy should use MO2 Replace so old files do not remain.
 - Manifest checks on the built ZIP: 455 default files with no additional tracks, or 933 files when Additional Music is selected. All 923 audio hashes match v2.2.0. Both FOMOD XML files parse. Static script checks passed with the existing seven override warnings. MO2 UI and playback tests are pending.
+
+## Reliability follow-up
+
+- Props: existing inventory item remains after detach. A temporary prop is removed only if its section and owner still match. Cancel between creation and online attachment. A retry keeps its original queue key. Test camp exit and actor unload as cleanup paths.
+- Camp lifecycle: remove a camp with an active story, then attempt a stale member update and a new registration. Expect stopped audio, cleared affiliation and harmless late calls. Test leaving and returning to a live camp and changing levels.
+- Sound: a rejected teller line retries within a fixed deadline, an unregistered instrument cannot direct a camp, and an unavailable transition can yield to another eligible event. Listener reactions remain best-effort.
+- Validate story definitions once on first use. Missing or nonconsecutive definitions must never enter playback.
+- Navigation: a spot reservation follows the accepted destination and is released on exit. Check two NPCs whose first choice is the same slot.

@@ -1,5 +1,12 @@
 # Campfire Expanded changelog
 
+## 2.2.2 test build
+
+- Retain borrowed props, release exact owned props, and reuse a single timer per request.
+- Clean up the camp roster and audio when camps disappear. Track camp IDs in walker and campfire jobs.
+- Validate story definitions, skip infeasible camp transitions, and retry blocked teller audio briefly.
+- Preserve campfire spot reservations when NPCs change destinations.
+
 ## 2.2.1
 
 - Add an MO2 FOMOD with Additional Music unchecked by default.

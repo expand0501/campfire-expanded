@@ -13,23 +13,30 @@ actid = 17000
 local used_vids = {}
 
 ------------------------------------------------------------------------------------
-local alife, vector, level, mrand = alife, vector, level, math.random
+local vector, level, mrand = vector, level, math.random
 ------------------------------------------------------------------------------------
-local assoc_tbl = 	{
-						idle = {director = {"sit"}, listener = {"sit","sit_ass","sit_knee","sit_ass_weapon","sit_ass_eat_bread","sit_ass_drink_vodka","sit_ass_drink_energy","sit_ass_eat_kolbasa"}},
-						harmonica = {director = {"play_harmonica"}, listener = {"sit","sit_ass","sit_knee","sit_ass_weapon","sit_ass_eat_bread","sit_ass_drink_vodka","sit_ass_drink_energy","sit_ass_eat_kolbasa"}},
-						guitar = {director = {"play_guitar"}, listener = {"sit","sit_ass","sit_knee","sit_ass_weapon","sit_ass_eat_bread","sit_ass_drink_vodka","sit_ass_drink_energy","sit_ass_eat_kolbasa"}},
-						story = {director = {"sit"}, listener = {"sit","sit_ass","sit_knee","sit_ass_weapon","sit_ass_eat_bread","sit_ass_drink_vodka","sit_ass_drink_energy","sit_ass_eat_kolbasa"}},
-					}
+local resting_poses = {
+	"sit", "sit_ass", "sit_knee", "sit_ass_weapon", "sit_ass_eat_bread",
+	"sit_ass_drink_vodka", "sit_ass_drink_energy", "sit_ass_eat_kolbasa",
+}
+local director_poses = {story = "sit", guitar = "play_guitar", harmonica = "play_harmonica"}
+local invalid_vertex = 4294967295
 
------------------------------Private-----------------
-local function get_rand_vertex(npc,vo,minD,maxD)
-	local dir = vector():set(npc:position()):sub(vo:position())
-	dir = vector_rotate_y(dir,mrand(360))
-	return vo:vertex_in_direction(vo:level_vertex_id(),dir,mrand(minD,maxD))
+local function can_reserve(vid, npc_id)
+	return type(vid) == "number" and vid < invalid_vertex and
+		(not used_vids[vid] or used_vids[vid] == npc_id)
 end
 
------------------------------------------------------
+local function reserve_destination(npc, npc_id, vid)
+	if not can_reserve(vid, npc_id) then return end
+	if not npc:accessible(vid) then
+		vid = npc:accessible_nearest(level.vertex_position(vid), vector())
+	end
+	if not can_reserve(vid, npc_id) then return end
+	used_vids[vid] = npc_id
+	npc:set_dest_level_vertex_id(vid)
+	return vid
+end
 
 class "evaluator_need_job" (property_evaluator)
 function evaluator_need_job:__init(storage, name) super(nil, name)
@@ -53,94 +60,88 @@ function action_point_campfire:initialize()
 	self.object:set_path_type(game_object.level_path)
 end
 
-function action_point_campfire:activate_scheme()
-	local vid,look
-	if (self.st.smart) then
- 		local fires = db.campfire_table_by_smart_names[self.st.smart]
-		if (fires and not is_empty(fires)) then
-			local campfire
-			local t = {}
-			local function create_campfire_point(pos,dir)
-				local radius = 8
-				local vertex_id = 4294967295
-				local tmp_pos = VEC_ZERO
-				while (vertex_id >= 4294967295) do
-					tmp_pos.x = pos.x + dir.x * radius
-					tmp_pos.z = pos.z + dir.z * radius
-					tmp_pos.y = pos.y
+function action_point_campfire:release_destination(npc_id)
+	local vid = self.st.vid
+	if vid and used_vids[vid] == npc_id then used_vids[vid] = nil end
+	self.st.vid = nil
+end
 
-					vertex_id = level.vertex_id(tmp_pos)
-					if (vertex_id >= 4294967295 or used_vids[vertex_id]) then
-						if (radius > 1) then
-							radius = radius - 1
-						else
-							break
-						end
+function action_point_campfire:leave_camp(npc_id)
+	local camp = sr_camp.get_camp(self.st.camp_id)
+	self.st.camp_id = nil
+	if camp then camp:unregister_npc(npc_id) end
+end
+
+function action_point_campfire:activate_scheme()
+	local npc = self.object
+	local npc_id = npc:id()
+	self:release_destination(npc_id)
+	local fires = self.st.smart and db.campfire_table_by_smart_names and db.campfire_table_by_smart_names[self.st.smart]
+	local look
+	local scratch
+	local fire_positions
+	for _, binder in pairs(fires or {}) do
+		local fire = binder.object
+		if fire then
+			local position = fire:position()
+			local direction = fire:direction()
+			look = position
+			fire_positions = fire_positions or {}
+			fire_positions[#fire_positions + 1] = position
+			scratch = scratch or vector()
+			for step = 1, 6 do
+				local offset = vector_rotate_y(direction, step * 60)
+				for radius = 8, 1, -1 do
+					scratch:set(position.x + offset.x * radius, position.y, position.z + offset.z * radius)
+					local vid = reserve_destination(npc, npc_id, level.vertex_id(scratch))
+					if vid then
+						self.st.vid = vid
+						break
 					end
 				end
-				return vertex_id
+				if self.st.vid then break end
 			end
-			for id,binder in pairs(fires) do
-				if (binder.object) then 
-					local dir = vector():set(binder.object:direction())
-					local pos = binder.object:position()
-					t[#t+1] = pos
-					for i=1,6 do
-						vid = create_campfire_point(pos,vector_rotate_y(dir,i*60))
-						look = pos
-						if (vid and vid < 4294967295 and not used_vids[vid]) then 
-							break 
-						end
-					end
-				end
-				if (vid and vid < 4294967295 and not used_vids[vid]) then 
-					break 
-				end
-			end
-			
-			-- fallback no camp or all space is taken
-			if (vid == nil or vid >= 4294967295 or used_vids[vid]) then
-				local pos = t and #t > 0 and t[math.random(#t)] or self.object:position()
-				vid = utils_obj.find_random_cover(self.object,pos,5,15)
-				look = pos
-			end
+			if self.st.vid then break end
 		end
 	end
-	
-	-- fallback if no campfires
-	if (vid == nil or vid >= 4294967295 or used_vids[vid]) then
-		local smart = self.st.smart and SIMBOARD:get_smart_by_name(self.st.smart) or xr_gulag.get_npc_smart(self.object)
-		local pos = smart and smart.position or self.object:position()
-		vid = utils_obj.find_random_cover(self.object,pos,5,15)
-		look = pos
+
+	if not self.st.vid and fire_positions then
+		look = fire_positions[mrand(#fire_positions)]
+		self.st.vid = reserve_destination(npc, npc_id, utils_obj.find_random_cover(npc, look, 5, 15))
 	end
-	
+	if not self.st.vid then
+		local smart = self.st.smart and SIMBOARD:get_smart_by_name(self.st.smart) or xr_gulag.get_npc_smart(npc)
+		look = (smart and smart.position) or npc:position()
+		self.st.vid = reserve_destination(npc, npc_id, utils_obj.find_random_cover(npc, look, 5, 15)) or
+			reserve_destination(npc, npc_id, npc:level_vertex_id())
+	end
+
 	self.st.signals = {}
 	self.st.look_position = look
-	self.st.vid = utils_obj.send_to_nearest_accessible_vertex(self.object,vid or self.object:level_vertex_id())
-	state_mgr.set_state(self.object,xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.reach_movement))
-	
-	used_vids[self.st.vid] = true
+	self.st.destination_retry = time_global() + 1000
+	local reach = xr_logic.pick_section_from_condlist(db.actor, npc, self.st.reach_movement)
+	if reach then state_mgr.set_state(npc, reach) end
 end
 
 function action_point_campfire:execute()
 	action_base.execute(self)
-
-	if not (self.st.vid) then 
-		return 
-	end 
-	
 	local npc = self.object
-	if not (npc:level_vertex_id() == self.st.vid) then
-		if self.st.camp then
-			self.st.camp:unregister_npc(npc:id())
-			self.st.camp = nil
+	local npc_id = npc:id()
+	local vid = self.st.vid
+	if not vid then
+		if time_global() >= (self.st.destination_retry or 0) then self:activate_scheme() end
+		return
+	end
+
+	if npc:level_vertex_id() ~= vid then
+		if self.st.camp_id then self:leave_camp(npc_id) end
+		if not npc:accessible(vid) then
+			self:release_destination(npc_id)
+			self.st.vid = reserve_destination(npc, npc_id, vid)
 		end
-		if (npc:path_type() ~= game_object.level_path) then 
-			npc:set_path_type(game_object.level_path)
-		end
-		self.st.vid = utils_obj.send_to_nearest_accessible_vertex(npc,self.st.vid,"xr_campfire_point")
-		state_mgr.set_state(npc,xr_logic.pick_section_from_condlist(db.actor, npc, self.st.reach_movement))
+		if npc:path_type() ~= game_object.level_path then npc:set_path_type(game_object.level_path) end
+		local reach = xr_logic.pick_section_from_condlist(db.actor, npc, self.st.reach_movement)
+		if reach and state_mgr.get_state(npc) ~= reach then state_mgr.set_state(npc, reach) end
 		return
 	end
 
@@ -149,15 +150,16 @@ function action_point_campfire:execute()
 	if self.st.use_camp and state ~= "sleep" and state ~= "sleep_sit" then
 		camp = sr_camp.get_current_camp(npc:position())
 	end
-	if not rawequal(self.st.camp, camp) then
-		if self.st.camp then self.st.camp:unregister_npc(npc:id()) end
-		self.st.camp = camp
-		if camp then camp:register_npc(npc:id()) end
+	local camp_id = camp and camp.id
+	if self.st.camp_id ~= camp_id then
+		self:leave_camp(npc_id)
+		self.st.camp_id = camp_id
+		if camp then camp:register_npc(npc_id) end
 	end
 
 	local tg = time_global()
 
-	if (not self.st.camp and self.st.sound_idle) then
+	if not camp and self.st.sound_idle then
 		self.st.__sound_idle = self.st.__sound_idle or tg + mrand(10000,30000)
 
 		if (tg > self.st.__sound_idle) then
@@ -166,7 +168,7 @@ function action_point_campfire:execute()
 		end
 	end
 
-	local anm = self:get_camp_action() or xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.anm)
+	local anm = self:get_camp_action(camp) or xr_logic.pick_section_from_condlist(db.actor, self.object, self.st.anm)
 
 	-- Reassert the campfire state if another state-manager action overrides it.
 	-- GAMMA's state_manager:set_state() already returns immediately when the
@@ -178,14 +180,15 @@ function action_point_campfire:execute()
 	end
 end
 
-function action_point_campfire:get_camp_action()
-	if not self.st.camp then
+function action_point_campfire:get_camp_action(camp)
+	camp = camp or sr_camp.get_camp(self.st.camp_id)
+	if not camp then
 		self.last_camp_action = nil
 		self.last_camp_role = nil
 		return
 	end
 
-	local camp_action, is_director = self.st.camp:get_camp_action(self.object:id())
+	local camp_action, is_director = camp:get_camp_action(self.object:id())
 	if not camp_action then
 		self.last_camp_action = nil
 		self.last_camp_role = nil
@@ -214,37 +217,32 @@ function action_point_campfire:get_camp_action()
 		end
 	end
 
-	local state_assoc = assoc_tbl[camp_action]
-	local tbl = state_assoc and state_assoc[role]
-	self.current_action = tbl and #tbl > 0 and tbl[mrand(#tbl)] or "sit_ass"
+	self.current_action = is_director and director_poses[camp_action] or resting_poses[mrand(#resting_poses)]
 	self.__dtimer = nil
 	return self.current_action
 end
 
 function action_point_campfire:finalize()
-	action_base.finalize(self)
-	if (self.st.camp) then
-		self.st.camp:unregister_npc(self.object:id())
-	end
-	self.st.camp = nil
+	local npc_id = self.object:id()
+	self:leave_camp(npc_id)
+	self:release_destination(npc_id)
 	self.current_action = nil
 	self.last_camp_action = nil
 	self.last_camp_role = nil
 	self.__dtimer = nil
-	if (self.st.vid) then
-		used_vids[self.st.vid] = nil
-	end
+	action_base.finalize(self)
 end
 
 function action_point_campfire:position_riched()
-	return self.cover_position:distance_to_sqr(self.object:position()) <= 0.4
+	local npc = self.object
+	return npc and self.st.vid ~= nil and npc:level_vertex_id() == self.st.vid
 end
 
 ----------------------------------------------------------------------------------------------------------------------
 -- binder
 ----------------------------------------------------------------------------------------------------------------------
 function set_scheme(npc, ini, scheme, section, gulag_name)
-	local st = xr_logic.assign_storage_and_bind(npc, ini, "campfire_point", section,temp)
+	local st = xr_logic.assign_storage_and_bind(npc, ini, "campfire_point", section)
 	st.logic = xr_logic.cfg_get_switch_conditions(ini, section, npc)
 
 	st.sound_idle= ini:r_string_ex(section,"sound_idle")
@@ -287,5 +285,13 @@ function add_to_binder(npc,ini,scheme,section,storage)
 	if not evaluator or not action then return end
 	action:add_precondition( wp(evaid, false) )
 	action = manager:action(xr_actions_id.state_mgr + 2)
-	action:add_precondition( wp(evaid, false) )
+	if action then action:add_precondition(wp(evaid, false)) end
+end
+
+local function reset_reservations()
+	used_vids = {}
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_net_destroy", reset_reservations)
 end

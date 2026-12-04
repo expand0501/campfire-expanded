@@ -140,14 +140,27 @@ function sound_manager:cancel_story()
 	self.phrase_timeout = nil
 	self.phrase_idle = 0
 	self.busy_since = nil
+	self.next_phrase_attempt = nil
+end
+
+function can_play_theme(npc_id, name)
+	local theme = name and sound_theme.theme[name]
+	if not theme then return false end
+	if theme.class_id == "npc_sound" then
+		return theme.npc and theme.npc[npc_id] ~= nil
+	end
+	return theme.class_id == "object_sound"
 end
 
 function sound_manager:play_phrase(npc_id, theme)
-	if theme == "nil" or xr_sound.sound_table[npc_id] then return end
-	if self:play_extended_music(npc_id, theme) then return end
+	if theme == "nil" then return true end
+	if xr_sound.sound_table[npc_id] or not can_play_theme(npc_id, theme) then return false end
+	if self:play_extended_music(npc_id, theme) then return true end
 	xr_sound.set_sound_play(npc_id, theme)
 	local playing = xr_sound.sound_table[npc_id]
-	if playing and playing.section == theme then self.playing[npc_id] = playing end
+	if not playing or playing.section ~= theme then return false end
+	self.playing[npc_id] = playing
+	return true
 end
 
 function sound_manager:update()
@@ -189,20 +202,22 @@ function sound_manager:update()
 			self:cancel_story()
 			return
 		end
-		if xr_sound.sound_table[npc_id] then
+		if self.next_phrase_attempt and now < self.next_phrase_attempt then return end
+		if not self:play_phrase(npc_id, phrase.theme) then
+			self.next_phrase_attempt = now + 250
 			self.busy_since = self.busy_since or now
 			if now - self.busy_since >= 10000 then
-				printf("[Campfire Expanded] Storyteller %s stayed busy during %s", npc_id, self.story.id)
+				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s", self.story.id, phrase.theme, npc_id)
 				self:cancel_story()
 			end
 			return
 		end
-		self:play_phrase(npc_id, phrase.theme)
 	else
-		local choices = {}
+		local choices = phrase.who == "reaction" and {}
 		for _, member in ipairs(self.npc) do
 			local npc_id = member.npc_id
-			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and eligible_speaker(npc_id) then
+			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and
+				can_play_theme(npc_id, phrase.theme) and eligible_speaker(npc_id) then
 				if phrase.who == "reaction_all" then
 					self:play_phrase(npc_id, phrase.theme)
 				else
@@ -210,13 +225,14 @@ function sound_manager:update()
 				end
 			end
 		end
-		if #choices > 0 then self:play_phrase(choices[math.random(#choices)], phrase.theme) end
+		if choices and #choices > 0 then self:play_phrase(choices[math.random(#choices)], phrase.theme) end
 	end
 
 	self.story:get_next_phrase()
 	self.phrase_timeout = nil
 	self.phrase_idle = phrase.timeout * 1000
 	self.busy_since = nil
+	self.next_phrase_attempt = nil
 end
 
 function sound_manager:choose_random_storyteller()
@@ -231,51 +247,71 @@ function sound_manager:is_finished()
 	return self.story == nil or (self.story:is_finished() and not self.music and next(self.playing) == nil)
 end
 
+local story_definitions = {}
+
+local function get_story_definition(story_id)
+	if type(story_id) ~= "string" then return nil end
+	local cached = story_definitions[story_id]
+	if cached ~= nil then return cached or nil end
+
+	local lines = {}
+	local count = story_ltx:section_exist(story_id) and story_ltx:line_count(story_id) or 0
+	local valid = count > 0
+	for i = 0, count - 1 do
+		local found, key, value = story_ltx:r_line(story_id, i, "", "")
+		local tokens = found and value and parse_names(value)
+		local index = tonumber(key)
+		local role = tokens and tokens[1]
+		local theme = tokens and tokens[2]
+		local pause = tokens and tonumber(tokens[3])
+		if not index or index < 0 or index >= count or index % 1 ~= 0 or lines[index] or
+			(role ~= "teller" and role ~= "reaction" and role ~= "reaction_all") or
+			not theme or (theme ~= "nil" and not sound_theme.theme[theme]) or not pause or pause < 0 then
+			valid = false
+			break
+		end
+		lines[index] = {who = role, theme = theme, timeout = pause}
+	end
+
+	if valid then
+		cached = {lines = lines, count = count}
+	else
+		printf("[Campfire Expanded] Ignoring missing or invalid story %s", story_id)
+		cached = false
+	end
+	story_definitions[story_id] = cached
+	return cached or nil
+end
+
+function story_available(story_id)
+	return get_story_definition(story_id) ~= nil
+end
+
 function sound_manager:set_story(story_id)
 	self:cancel_story()
-	self.story = CStory(story_id)
+	local definition = get_story_definition(story_id)
+	if not definition then return false end
+	self.story = CStory(story_id, definition)
+	return true
 end
 
---' Класс "история". Содержит дерево фраз. У каждой фразы указано должен ли ее говорить рассказчик или слушатели.
 class "CStory"
-function CStory:__init(story_id)
-	--printf("Creating story [%s]", tostring(story_id))
-
-	if not story_ltx:section_exist(story_id) then
-		abort("There is no story [%s] in sound_stories.ltx", tostring(story_id))
-	end
-
-	self.replics = {}
-	--' Вычитываем шаблон истории из ini файла
-
-	local n = story_ltx:line_count(story_id)
-	local result, id, value
-
-	for i=0,n-1 do
-		result, id, value	= story_ltx:r_line(story_id,i,"","")
-
-		local t = parse_names(value)
-
-		if t[1] ~= "teller" and t[1] ~= "reaction" and t[1] ~= "reaction_all" then
-			abort("Wrong fist field [%s] in story [%s]", tostring(t[1]), tostring(story_id))
-		end
-
-		self.replics[tonumber(id) or i] = {who = t[1], theme = t[2], timeout = tonumber(t[3]) or 0}
-	end
-		self.id = tostring(story_id)
-	self.max_phrase_count = n-1
+function CStory:__init(story_id, definition)
+	definition = definition or get_story_definition(story_id)
+	self.id = story_id
+	self.replics = definition and definition.lines or {}
+	self.max_phrase_count = definition and definition.count - 1 or -1
 	self.next_phrase = 0
-	--print_table(self.replics)
 end
---' Закончена ли история
+
 function CStory:is_finished()
 	return self.next_phrase > self.max_phrase_count
 end
---' Ресет истории
+
 function CStory:reset_story()
 	self.next_phrase = 0
 end
---' Возвращает следующую фразу
+
 function CStory:get_next_phrase()
 	local phrase = self.replics[self.next_phrase]
 	self.next_phrase = self.next_phrase + 1
