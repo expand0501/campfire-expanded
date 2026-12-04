@@ -1,0 +1,218 @@
+---------------------------------------------------------------------------------------------------------------------
+--	Схема отыгрывания связных звуковых последовательностей.
+--	автор:  Диденко Руслан  (Stohe)
+----------------------------------------------------------------------------------------------------------------------
+
+--' Таблица содержит менеджеры историй
+local sound_managers = {}
+--' Создать новый саунд-менеджер. Нужно передать уникальный айдишник
+function get_sound_manager(id)
+	if sound_managers[id] == nil then
+		sound_managers[id] = sound_manager(id)
+	end
+	return sound_managers[id]
+end
+
+local story_ltx = ini_file("misc\\sound_stories.ltx")
+--' Звуковой менеджер содержит в себе список персонажей, которые могут рассказать историю по ролям.
+class "sound_manager"
+function sound_manager:__init(id)
+	self.id = tostring(id)
+	self.npc = {}			--'Таблица персонажей, зарегистрированных в саундменеджер
+	self.storyteller = nil	--'Кто является рассказчиком
+	self.story = nil		--'Какую историю будет отыгрывать данный менеджер. Один менеджер умеет отыгрывать только одну историю.
+	self.playing = {}
+	self.phrase_timeout = nil	--' Хранит время начала паузы между фразами.
+	self.phrase_idle = 0	--' Хранит длину паузы между фразами.
+end
+--' Зарегистрировать НПС.
+function sound_manager:register_npc(npc_id)
+	-- Avoid duplicate registrations; duplicate entries skew reaction selection.
+	for _, entry in pairs(self.npc) do
+		if entry.npc_id == npc_id then return end
+	end
+	self.npc[#self.npc+1] = {npc_id = npc_id}
+	--print_table(self.npc)
+end
+--' Отрегистрировать нпс
+function sound_manager:unregister_npc(npc_id)
+	--printf("UnRegister sm npc [%s]:[%s]", self.id, npc_id)
+
+	if self.storyteller == npc_id then
+		self:cancel_story()
+		self.storyteller = nil
+	else
+		self:stop_phrase(npc_id)
+	end
+
+	local remove_id = nil
+	for k,v in pairs(self.npc) do
+		if v.npc_id == npc_id then
+			remove_id = k
+			break
+		end
+	end
+	if remove_id ~= nil then
+		table.remove(self.npc, remove_id)
+	end
+	--print_table(self.npc)
+end
+--' Установить нпс, как разказчика.
+function sound_manager:set_storyteller(npc_id)
+	self.storyteller = npc_id
+	--printf("Set storyteller sm [%s] = [%s]", self.id, npc_id)
+end
+
+--' Обновление
+local function eligible_speaker(npc_id)
+	local storage = npc_id and db.storage[npc_id]
+	local npc = storage and storage.object
+	return npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc)
+end
+
+function sound_manager:stop_phrase(npc_id)
+	local theme = self.playing[npc_id]
+	if theme and rawequal(xr_sound.sound_table[npc_id], theme) then
+		theme:stop(npc_id)
+	end
+	self.playing[npc_id] = nil
+end
+
+function sound_manager:cancel_story()
+	for npc_id in pairs(self.playing) do
+		self:stop_phrase(npc_id)
+	end
+	self.story = nil
+	self.phrase_timeout = nil
+	self.phrase_idle = 0
+	self.busy_since = nil
+end
+
+function sound_manager:play_phrase(npc_id, theme)
+	if theme == "nil" or xr_sound.sound_table[npc_id] then return end
+	xr_sound.set_sound_play(npc_id, theme)
+	local playing = xr_sound.sound_table[npc_id]
+	if playing and playing.section == theme then self.playing[npc_id] = playing end
+end
+
+function sound_manager:update()
+	if not self.story then return end
+	if self.storyteller and not eligible_speaker(self.storyteller) then
+		self:cancel_story()
+		return
+	end
+
+	for npc_id, theme in pairs(self.playing) do
+		if not rawequal(xr_sound.sound_table[npc_id], theme) then
+			self.playing[npc_id] = nil
+		elseif not eligible_speaker(npc_id) then
+			self:stop_phrase(npc_id)
+		end
+	end
+	if next(self.playing) then return end
+
+	local now = time_global()
+	self.phrase_timeout = self.phrase_timeout or now
+	if now - self.phrase_timeout < self.phrase_idle then return end
+	if self.story:is_finished() then return end
+
+	local phrase = self.story.replics[self.story.next_phrase]
+	if phrase.who == "teller" then
+		if not self.storyteller then self:choose_random_storyteller() end
+		local npc_id = self.storyteller
+		if not eligible_speaker(npc_id) then
+			self:cancel_story()
+			return
+		end
+		if xr_sound.sound_table[npc_id] then
+			self.busy_since = self.busy_since or now
+			if now - self.busy_since >= 10000 then
+				printf("[Campfire Expanded] Storyteller %s stayed busy during %s", npc_id, self.story.id)
+				self:cancel_story()
+			end
+			return
+		end
+		self:play_phrase(npc_id, phrase.theme)
+	else
+		local choices = {}
+		for _, member in ipairs(self.npc) do
+			local npc_id = member.npc_id
+			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and eligible_speaker(npc_id) then
+				if phrase.who == "reaction_all" then
+					self:play_phrase(npc_id, phrase.theme)
+				else
+					choices[#choices + 1] = npc_id
+				end
+			end
+		end
+		if #choices > 0 then self:play_phrase(choices[math.random(#choices)], phrase.theme) end
+	end
+
+	self.story:get_next_phrase()
+	self.phrase_timeout = nil
+	self.phrase_idle = phrase.timeout * 1000
+	self.busy_since = nil
+end
+
+function sound_manager:choose_random_storyteller()
+	local choices = {}
+	for _, member in ipairs(self.npc) do
+		if eligible_speaker(member.npc_id) then choices[#choices + 1] = member.npc_id end
+	end
+	self.storyteller = #choices > 0 and choices[math.random(#choices)] or nil
+end
+
+function sound_manager:is_finished()
+	return self.story == nil or (self.story:is_finished() and next(self.playing) == nil)
+end
+
+function sound_manager:set_story(story_id)
+	self:cancel_story()
+	self.story = CStory(story_id)
+end
+
+--' Класс "история". Содержит дерево фраз. У каждой фразы указано должен ли ее говорить рассказчик или слушатели.
+class "CStory"
+function CStory:__init(story_id)
+	--printf("Creating story [%s]", tostring(story_id))
+
+	if not story_ltx:section_exist(story_id) then
+		abort("There is no story [%s] in sound_stories.ltx", tostring(story_id))
+	end
+
+	self.replics = {}
+	--' Вычитываем шаблон истории из ini файла
+
+	local n = story_ltx:line_count(story_id)
+	local result, id, value
+
+	for i=0,n-1 do
+		result, id, value	= story_ltx:r_line(story_id,i,"","")
+
+		local t = parse_names(value)
+
+		if t[1] ~= "teller" and t[1] ~= "reaction" and t[1] ~= "reaction_all" then
+			abort("Wrong fist field [%s] in story [%s]", tostring(t[1]), tostring(story_id))
+		end
+
+		self.replics[tonumber(id) or i] = {who = t[1], theme = t[2], timeout = tonumber(t[3]) or 0}
+	end
+		self.id = tostring(story_id)
+	self.max_phrase_count = n-1
+	self.next_phrase = 0
+	--print_table(self.replics)
+end
+--' Закончена ли история
+function CStory:is_finished()
+	return self.next_phrase > self.max_phrase_count
+end
+--' Ресет истории
+function CStory:reset_story()
+	self.next_phrase = 0
+end
+--' Возвращает следующую фразу
+function CStory:get_next_phrase()
+	local phrase = self.replics[self.next_phrase]
+	self.next_phrase = self.next_phrase + 1
+	return phrase
+end

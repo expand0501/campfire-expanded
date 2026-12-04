@@ -1,0 +1,391 @@
+-- Campfire Expanded for GAMMA v2.1.2
+local instrument_start_timeout = 10000
+local npc_role = {noone=0, listener=1, director=2}
+local camp_ini = ini_file("scripts\\camp.ltx")
+-- Read the configured story list and give jokes a modest extra weight.
+local configured_stories = parse_names(camp_ini:r_string_ex("camp", "stories") or "test_story")
+local story_table = {}
+for i = 1, #configured_stories do
+    story_table[#story_table + 1] = configured_stories[i]
+end
+-- GAMMA has one joke sequence (test_story); four entries give it roughly 27%
+-- probability per story event while preserving all eleven ordinary stories.
+for i = 1, 3 do
+    story_table[#story_table + 1] = "test_story"
+end
+local guitar_table = parse_names(camp_ini:r_string_ex("camp", "guitar_themes") or "test_guitar")
+local harmonica_table = parse_names(camp_ini:r_string_ex("camp", "harmonica_themes") or "test_harmonica")
+local function camp_has_director(camp, state)
+	for npc_id, roles in pairs(camp.npc) do
+		local st = db.storage[npc_id]
+		local npc = st and st.object
+		if npc and roles[state] == npc_role.director and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) then
+			local scheme = st.active_scheme and st[st.active_scheme]
+			if scheme and (state == "story" or not scheme.description or
+				scheme.base_action ~= scheme.description .. "_weapon") then return true end
+		end
+	end
+	return false
+end
+
+local sr_camp_states = {
+				idle = {
+							director_state = nil,
+							general_state = "idle",
+							min_time = 25000,
+							max_time = 120000,
+							transitions = {"story","story","story","story","story","story","story","guitar","guitar","harmonica","harmonica"},
+							precondition = function(camp)
+								return true
+							end
+						 },
+				harmonica = {
+							director_state = "play_harmonica",
+							general_state = "listen",
+							min_time = 30000,
+							max_time = 120000,
+							timeout = instrument_start_timeout,
+							transitions = {"idle", "story"},
+							precondition = function(camp)
+								return #harmonica_table > 0 and camp_has_director(camp, "harmonica")
+							end
+							},
+				guitar = {
+							director_state = "play_guitar",
+							general_state = "listen",
+							min_time = 30000,
+							max_time = 120000,
+							timeout = instrument_start_timeout,
+							transitions = {"idle", "story"},
+							precondition = function(camp)
+								return #guitar_table > 0 and camp_has_director(camp, "guitar")
+							end
+						 },
+				story = {
+							director_state = "tell",
+							general_state = "listen",
+							min_time = 30000,
+							max_time = 120000,
+							timeout = 5000,
+							transitions = {"idle", "harmonica", "harmonica", "guitar", "guitar"},
+							precondition = function(camp)
+								return #story_table > 0 and camp_has_director(camp, "story")
+							end
+						}
+}
+
+--------------------------------------------------------------------------------
+-- ����� CCampManager
+--------------------------------------------------------------------------------
+-- ���� �������� ���� �������� � �������� ��������� ����� (������� �������, ������, ��������), � �� � �������� �������� ����������
+-- ���� ���������� ���� ���������, � ������� ����� ������ �������� ������ ��������� ��������� �����, �������� xr_animpoint
+class "CCampManager"
+function CCampManager:__init(object)
+	self.object = object
+
+	self.npc = {}
+	self.npc_count = 0
+	
+	self.schemes = {}
+	-- ��������� ��� ��������� ������. ���������� �������� �������, ��������� ��������� ���������
+	self.director = nil
+	-- ������� ���������
+	self.active_state = "idle"
+	--' ��� ����� ������� ������ �������
+	self.sound_manager = sound_manager.sound_manager("camp" .. self.object:id())
+	self.sound_manager_started = true
+	-- ��������� �����
+
+	self.active_state_time = 0
+	self.timeout = 0
+	self.idle_talker = nil
+	self.idle_voice_time = 0
+	self.instrument_sequence_started = false
+end
+-- ����������� ��������� �����
+function CCampManager:update()
+	if (self.npc_count == 0) then
+		return
+	end
+	
+	-- ���� ������������� ������� ����� �� ������� - ���� ���������.
+	if not self.sound_manager:is_finished() then
+		self.sound_manager:update()
+		return
+	end
+
+	if (self.sound_manager_started == false) then
+	
+		if self.timeout ~= 0 and time_global() >= self.timeout then
+			self.timeout = 0
+			if self.active_state == "story" then
+				self:set_story()
+			else
+				if self.active_state ~= "idle" then
+					printf("[Campfire Expanded] Instrument start timed out in camp %s", self.object:id())
+				end
+				self:reset_to_idle()
+				self:notify_members()
+			end
+		end
+		
+		return
+	end
+
+	-- ���� ���-�� ������� �������� �����, ���� ���� �� ���������.
+	if (self.idle_talker ~= nil) then
+		if (xr_sound.sound_table[self.idle_talker]) then
+			return
+		else
+			self.idle_talker = nil
+		end
+	end
+	
+	-- ����� ��������� �����. ��� �������� ��� ������ ������.
+	--printf("camp time %s", tostring(self.active_state_time - time_global()))
+	local instrument_state_finished = (self.active_state == "harmonica" or self.active_state == "guitar")
+		and self.instrument_sequence_started == true and self.sound_manager:is_finished()
+	if instrument_state_finished or (self.active_state_time < time_global()) then
+		self:set_next_state()
+		if not self:get_director() then
+			self:set_next_state("idle")
+		end
+
+		self.sound_manager_started = self.active_state == "idle"
+		self:notify_members()
+	end
+
+	if self.active_state == "idle" and time_global() >= self.idle_voice_time then
+		self.idle_voice_time = time_global() + 10000
+		local talkers = {}
+		for npc_id in pairs(self.npc) do
+			local st = db.storage[npc_id]
+			local npc = st and st.object
+			if npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) then
+				talkers[#talkers + 1] = npc_id
+			end
+		end
+		if #talkers > 0 then
+			self.idle_talker = talkers[math.random(#talkers)]
+			xr_sound.set_sound_play(self.idle_talker, "state")
+		end
+	end
+end
+
+function CCampManager:notify_members()
+	for npc_id in pairs(self.npc) do
+		local st = db.storage[npc_id]
+		if st and st.object then
+			xr_logic.issue_event(st.object, st[st.active_scheme], "update")
+			local meet = st.meet and st.meet.meet_manager
+			if meet then meet.npc_is_camp_director = self.director == npc_id end
+		end
+	end
+end
+
+function CCampManager:reset_to_idle()
+	self.director = nil
+	self.timeout = 0
+	self.sound_manager_started = true
+	self.sound_manager:cancel_story()
+	self:set_next_state("idle")
+	self.timeout = 0
+end
+
+function CCampManager:set_next_state(new_state)
+	-- altered to just be completely random choice, the old way just skews chance to whatever was first in table
+	local transitions = sr_camp_states[self.active_state].transitions
+	new_state = new_state or transitions[math.random(#transitions)]
+	
+	-- We could technically check precondition for each state before choosing, 
+	-- but it is very likely if one precondition fails the others will too (xr_meet) so it would be a waste
+	self.active_state = sr_camp_states[new_state].precondition(self) and new_state or "idle"
+	self.instrument_sequence_started = false
+	for _, npc_data in pairs(self.npc) do
+		npc_data.state = self.active_state
+	end
+	self.active_state_time = time_global()+math.random(sr_camp_states[self.active_state].min_time or 0, sr_camp_states[self.active_state].max_time or 1)
+	
+	local timeout = sr_camp_states[self.active_state].timeout or 0
+	self.timeout = time_global() + timeout
+end
+function CCampManager:get_director()
+	if (self.active_state=="idle") then
+		self.director = nil
+		return
+	end
+	local directors = {}
+	for k,v in pairs(self.npc) do
+		local storage = db.storage[k]
+		if storage ~= nil then
+			local scheme = storage.active_scheme and storage[storage.active_scheme]
+			local npc = storage.object
+			if npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) then
+				if (v[self.active_state] == npc_role.director) and scheme and
+					(self.active_state == "story" or not scheme.description or
+					 scheme.base_action ~= scheme.description .. "_weapon") then
+					directors[#directors + 1] = k
+				end
+			end
+		end
+	end
+	if (#directors == 0) then
+		self.director = nil
+		return
+	end
+	self.director = directors[math.random(#directors)]
+	return self.director
+end
+function CCampManager:set_story()
+	if self.active_state == "story" then
+		local st = self.director and db.storage[self.director]
+		local npc = st and st.object
+		if not npc or not npc:alive() or npc:best_enemy() or xr_meet.is_meet(npc) then
+			self:reset_to_idle()
+			self:notify_members()
+			return
+		end
+		self.sound_manager:set_storyteller(self.director)
+		self.sound_manager:set_story(story_table[math.random(#story_table)])
+		self.sound_manager_started = true
+		self.sound_manager:update()
+	elseif(self.active_state=="idle") then
+		self.sound_manager_started = true
+	end
+end
+-- ���������� ������� �������� �����
+function CCampManager:get_camp_action(npc_id)
+	if(npc_id==nil) then
+		printf("Trying to use destroyed object!")
+	end
+	if(self.npc[npc_id]==nil) then
+		return
+	end
+	return self.npc[npc_id].state or self.active_state, self.director==npc_id
+end
+-- ��������� ��������� � ����
+function CCampManager:register_npc(npc_id)
+	local st = npc_id and db.storage[npc_id]
+	local scheme = st and st.active_scheme and st[st.active_scheme]
+	if not st or not st.object or not scheme then return end
+
+	local actions = scheme.approved_actions
+	local action_count = type(actions) == "table" and #actions or 0
+	local member = self.npc[npc_id]
+	if member then
+		if member.scheme == scheme and member.actions == actions and member.action_count == action_count then
+			return
+		end
+	else
+		local previous_id = st.registred_camp
+		local camp_id = self.object:id()
+		local previous = previous_id and previous_id ~= camp_id and bind_camp.camps[previous_id]
+		if previous and previous.camp then previous.camp:unregister_npc(npc_id) end
+
+		member = {state = self.active_state}
+		self.npc[npc_id] = member
+		self.npc_count = self.npc_count + 1
+		st.registred_camp = camp_id
+		self.sound_manager:register_npc(npc_id)
+	end
+
+	-- Animpoint registers again after filling its initially empty action list.
+	member.scheme = scheme
+	member.actions = actions
+	member.action_count = action_count
+	for state in pairs(sr_camp_states) do
+		member[state] = self:get_npc_role(npc_id, state)
+	end
+	xr_logic.issue_event(st.object, scheme, "update")
+end
+
+function CCampManager:unregister_npc(npc_id)
+	if not npc_id or not self.npc[npc_id] then return end
+
+	local st = db.storage[npc_id]
+	if st and st.registred_camp == self.object:id() then
+		st.registred_camp = nil
+		local meet = st.meet and st.meet.meet_manager
+		if meet then meet.npc_is_camp_director = false end
+	end
+	self.npc[npc_id] = nil
+	self.npc_count = self.npc_count - 1
+	if self.idle_talker == npc_id then self.idle_talker = nil end
+	self.sound_manager:unregister_npc(npc_id)
+
+	if self.director == npc_id or self.npc_count == 0 then
+		self:reset_to_idle()
+		self:notify_members()
+	end
+end
+
+function CCampManager:get_npc_role(npc_id, state)
+	local st = db.storage[npc_id]
+	local scheme = st and st.active_scheme and st[st.active_scheme]
+	if not scheme then return npc_role.noone end
+
+	local actions = scheme.approved_actions
+	if type(actions) ~= "table" then return npc_role.noone end
+
+	local descr = scheme.description
+	local expected = nil
+	if state == "guitar" then
+		expected = "play_guitar"
+	elseif state == "harmonica" then
+		expected = "play_harmonica"
+	end
+
+	for i = 1, #actions do
+		local action = actions[i]
+		local action_name = type(action) == "table" and action.name or action
+		if type(action_name) == "string" then
+			if expected and (action_name == expected or
+				(descr and action_name == descr .. "_" .. state)) then
+				return npc_role.director
+			elseif state == "story" and (action_name == "sit" or
+				(descr and (action_name == descr or action_name == descr .. "_weapon"))) then
+				return npc_role.director
+			end
+		end
+	end
+
+	if state == "idle" or state == "story" or state == "guitar" or state == "harmonica" then
+		return npc_role.listener
+	end
+	return npc_role.noone
+end
+--------------------------------------------------------------------------------
+function get_current_camp(position)
+	for k,v in pairs(bind_camp.camps) do
+		if v.object:inside(position) then
+			return v.camp
+		end
+	end
+	return nil
+end
+
+local function start_instrument(npc, state, themes)
+	if not npc or #themes == 0 then return end
+	local npc_id = npc:id()
+	local st = db.storage[npc_id]
+	local camp_id = st and st.registred_camp
+	local entry = camp_id and bind_camp.camps[camp_id]
+	local camp = entry and entry.camp
+	if not camp or camp.active_state ~= state or camp.director ~= npc_id or
+		camp.sound_manager_started or time_global() >= camp.timeout or not npc:alive() or npc:best_enemy() then return end
+
+	camp.instrument_sequence_started = true
+	camp.sound_manager_started = true
+	camp.timeout = 0
+	camp.sound_manager:set_storyteller(npc_id)
+	camp.sound_manager:set_story(themes[math.random(#themes)])
+	camp.sound_manager:update()
+end
+
+function start_guitar(npc)
+	start_instrument(npc, "guitar", guitar_table)
+end
+
+function start_harmonica(npc)
+	start_instrument(npc, "harmonica", harmonica_table)
+end
