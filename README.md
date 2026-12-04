@@ -2,7 +2,7 @@
 
 Campfire Expanded adds NPC jokes and reactions, fixes camp membership and instrument playback, and enables the two Yanov table jobs that are inside the camp zone. The optional music selection adds 441 guitar and 36 harmonica recordings.
 
-[Download the current prerelease](https://github.com/expand0501/campfire-expanded/releases)
+[Download the latest stable release](https://github.com/expand0501/campfire-expanded/releases/latest)
 
 ## Install
 
@@ -16,7 +16,7 @@ Verified in Quark with a custom GAMMA test profile. The standard G.A.M.M.A profi
 
 Campfire Expanded добавляет анекдоты и реакции NPC, исправляет участие в разговорах у костра и воспроизведение музыки. Два места у столов на Янове теперь могут участвовать в разговорах лагеря.
 
-1. Установите [архив релиза](https://github.com/expand0501/campfire-expanded/releases) через Mod Organizer 2. Опция Additional Music добавляет 441 гитарную запись и 36 записей для губной гармоники. По умолчанию флажок снят.
+1. Установите [архив релиза](https://github.com/expand0501/campfire-expanded/releases/latest) через Mod Organizer 2. Опция Additional Music добавляет 441 гитарную запись и 36 записей для губной гармоники. По умолчанию флажок снят.
 2. Включите мод и задайте ему более высокий приоритет, чем у G.A.M.M.A. No harmonica. Campfire Expanded возвращает игру на губной гармонике.
 3. При обновлении выберите «Заменить» в MO2. Если выбрали музыку в установщике, отключите отдельный мод Additional Music.
 
