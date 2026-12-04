@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.1.3
+-- Campfire Expanded for GAMMA v2.2.0
 local instrument_start_timeout = 10000
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")

@@ -70,7 +70,51 @@ local function eligible_speaker(npc_id)
 	return npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc)
 end
 
+local music_directory = "characters_voice\\human\\music\\campfire_expanded\\"
+local music_packs = {
+	play_guitar = {prefix = "guitar_", first = 124, count = 441},
+	play_harmonica = {prefix = "harmonica_", first = 19, count = 36},
+}
+
+function sound_manager:play_extended_music(npc_id, theme)
+	local pack = music_packs[theme]
+	if not pack then return false end
+
+	-- Use the original NPC sound registration to retain its faction restrictions.
+	local original = sound_theme.theme[theme]
+	local registered = original and original.class_id == "npc_sound" and original.npc[npc_id]
+	if not registered then return false end
+
+	local stock_count = registered.max + 1
+	local selected = math.random(stock_count + pack.count) - stock_count
+	if selected <= 0 then return false end
+
+	local storage = db.storage[npc_id]
+	local npc = storage and storage.object
+	if not npc then return false end
+
+	local path = music_directory .. pack.prefix .. (pack.first + selected - 1)
+	if not getFS():exist("$game_sounds$", path .. ".ogg") then
+		printf("[Campfire Expanded] Missing instrument recording %s", path)
+		return false
+	end
+	local sound = sound_object(path)
+	if not sound then
+		printf("[Campfire Expanded] Could not open instrument recording %s", path)
+		return false
+	end
+
+	sound:play_at_pos(npc, npc:position(), 0, sound_object.s3d)
+	self.music = {npc_id = npc_id, sound = sound, path = path}
+	return true
+end
+
 function sound_manager:stop_phrase(npc_id)
+	local music = self.music
+	if music and music.npc_id == npc_id then
+		music.sound:stop()
+		self.music = nil
+	end
 	local theme = self.playing[npc_id]
 	if theme and rawequal(xr_sound.sound_table[npc_id], theme) then
 		theme:stop(npc_id)
@@ -79,6 +123,7 @@ function sound_manager:stop_phrase(npc_id)
 end
 
 function sound_manager:cancel_story()
+	if self.music then self:stop_phrase(self.music.npc_id) end
 	for npc_id in pairs(self.playing) do
 		self:stop_phrase(npc_id)
 	end
@@ -90,6 +135,7 @@ end
 
 function sound_manager:play_phrase(npc_id, theme)
 	if theme == "nil" or xr_sound.sound_table[npc_id] then return end
+	if self:play_extended_music(npc_id, theme) then return end
 	xr_sound.set_sound_play(npc_id, theme)
 	local playing = xr_sound.sound_table[npc_id]
 	if playing and playing.section == theme then self.playing[npc_id] = playing end
@@ -107,6 +153,16 @@ function sound_manager:update()
 			self.playing[npc_id] = nil
 		elseif not eligible_speaker(npc_id) then
 			self:stop_phrase(npc_id)
+		end
+	end
+	local music = self.music
+	if music then
+		if xr_sound.sound_table[music.npc_id] then
+			self:stop_phrase(music.npc_id)
+		elseif music.sound:playing() then
+			return
+		else
+			self.music = nil
 		end
 	end
 	if next(self.playing) then return end
@@ -163,7 +219,7 @@ function sound_manager:choose_random_storyteller()
 end
 
 function sound_manager:is_finished()
-	return self.story == nil or (self.story:is_finished() and next(self.playing) == nil)
+	return self.story == nil or (self.story:is_finished() and not self.music and next(self.playing) == nil)
 end
 
 function sound_manager:set_story(story_id)

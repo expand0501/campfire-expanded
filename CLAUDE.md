@@ -32,3 +32,10 @@ Local test build derived from Campfire Expanded for GAMMA v2.1.1. Author and lic
 
 - Single Quark launch 20261204-210647 in Test Profile, v2.1.2 live link, supplied test_yanov, test_rostok, test_zaton, test_kordon and test_swamp. Natural jokes observed at Rostok (Duty), Skadovsk (Loner seat 21), Cordon (Loner), and the Great Swamps (Clear Sky). Yanov's seat 05 and Skadovsk's seat 19 were empty. Yanov seat 09 was occupied by a Freedom NPC inside zone 12481 with use_camp=false. The same NPC registered and played a scheduled joke when the test enabled the job in memory.
 - The Test Profile spawn (Radio_Remastered.5) places table spots 05 and 09 within the 10.02 m jup_a_6_camp_mlr sphere, at 6.61 m and 9.74 m from its center. v2.1.3 applies fixed DLTX overrides for these two reached sections. The packaged override still needs a post-install game check.
+
+## Additional Music
+
+v2.2.0 incorporates the supplied combined Additional Music v2 folder. The engine's NPC pool uses 64 numbered slots and the supplied files start after gaps. The extended tracks use a dedicated asset folder and are opened one at a time when selected by a guitar or harmonica story. The selector weights the standard engine theme by its registered track count and each added recording equally. Playback is per camp and uses the existing camp cleanup paths.
+
+Before a game launch, verify the packed filenames, original inventory hashes, and the lower and upper selectable index for both instruments. For an in-game regression, observe both instruments, interrupt one with combat or a camp exit, and listen for positional audio while moving around the NPC. Check concurrent playback in two nearby camps if the save permits. A missing instrument attempt is inconclusive.
+- Static check passed with the seven existing shared-file override warnings. Package verification matched all 477 music hashes, retained the existing audio and confirmed both selectable ranges. The music_pool fixture and listening checks are pending a game launch.

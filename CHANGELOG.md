@@ -1,5 +1,10 @@
 # Campfire Expanded changelog
 
+## 2.2.0 test build
+
+- Bundle all 441 guitar and 36 harmonica recordings from Additional Music v2 with source credits.
+- Select added recordings alongside stock music and open them only for the NPC playing the instrument.
+
 ## 2.1.3 test build
 
 - Enable camp participation at Yanov table spots 05 and 09 inside the existing shared camp zone.

@@ -1,6 +1,6 @@
 {
   "name": "Campfire Expanded",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "zip": "Campfire_Expanded_by_Expand_{version}",
   "versionFiles": ["src/README.md", "src/gamedata/scripts/sr_camp.script"]
 }
