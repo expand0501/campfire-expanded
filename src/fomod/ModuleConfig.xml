@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
+  <moduleName>Campfire Expanded for GAMMA 2.2.1</moduleName>
+  <requiredInstallFiles>
+    <folder source="gamedata" destination="gamedata" priority="0" />
+    <file source="README.md" destination="README.md" priority="0" />
+  </requiredInstallFiles>
+  <installSteps order="Explicit">
+    <installStep name="Campfire Expanded">
+      <optionalFileGroups order="Explicit">
+        <group name="Optional music / Дополнительная музыка" type="SelectAny">
+          <plugins order="Explicit">
+            <plugin name="Additional Music v2 / Дополнительная музыка v2">
+              <description>Adds 441 guitar and 36 harmonica recordings to the stock campfire music pool. Leave unchecked to use the stock recordings.
+
+Добавляет к стандартной музыке у костра 441 гитарную запись и 36 записей для губной гармоники. Оставьте флажок снятым, чтобы использовать стандартные записи.</description>
+              <files>
+                <folder source="01 Additional Music\gamedata" destination="gamedata" priority="1" />
+                <file source="01 Additional Music\ADDITIONAL_MUSIC_CREDITS.md" destination="ADDITIONAL_MUSIC_CREDITS.md" priority="1" />
+              </files>
+              <typeDescriptor>
+                <type name="Optional" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+  </installSteps>
+</config>

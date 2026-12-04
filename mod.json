@@ -1,6 +1,11 @@
 {
   "name": "Campfire Expanded",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "zip": "Campfire_Expanded_by_Expand_{version}",
-  "versionFiles": ["src/README.md", "src/gamedata/scripts/sr_camp.script"]
+  "versionFiles": [
+    "src/README.md",
+    "src/gamedata/scripts/sr_camp.script",
+    "src/fomod/info.xml",
+    "src/fomod/ModuleConfig.xml"
+  ]
 }

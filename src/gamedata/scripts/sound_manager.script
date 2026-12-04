@@ -85,6 +85,14 @@ function sound_manager:play_extended_music(npc_id, theme)
 	local registered = original and original.class_id == "npc_sound" and original.npc[npc_id]
 	if not registered then return false end
 
+	local fs
+	if pack.installed == nil then
+		fs = getFS()
+		local first_path = music_directory .. pack.prefix .. pack.first .. ".ogg"
+		pack.installed = fs and not not fs:exist("$game_sounds$", first_path) or false
+	end
+	if not pack.installed then return false end
+
 	local stock_count = registered.max + 1
 	local selected = math.random(stock_count + pack.count) - stock_count
 	if selected <= 0 then return false end
@@ -94,7 +102,8 @@ function sound_manager:play_extended_music(npc_id, theme)
 	if not npc then return false end
 
 	local path = music_directory .. pack.prefix .. (pack.first + selected - 1)
-	if not getFS():exist("$game_sounds$", path .. ".ogg") then
+	fs = fs or getFS()
+	if not fs or not fs:exist("$game_sounds$", path .. ".ogg") then
 		printf("[Campfire Expanded] Missing instrument recording %s", path)
 		return false
 	end

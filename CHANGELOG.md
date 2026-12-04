@@ -1,5 +1,10 @@
 # Campfire Expanded changelog
 
+## 2.2.1
+
+- Add an MO2 FOMOD with Additional Music unchecked by default.
+- Use stock music directly when the optional recordings are absent.
+
 ## 2.2.0 test build
 
 - Bundle all 441 guitar and 36 harmonica recordings from Additional Music v2 with source credits.

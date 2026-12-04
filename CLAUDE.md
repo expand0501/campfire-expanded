@@ -39,3 +39,10 @@ v2.2.0 incorporates the supplied combined Additional Music v2 folder. The engine
 
 Before a game launch, verify the packed filenames, original inventory hashes, and the lower and upper selectable index for both instruments. For an in-game regression, observe both instruments, interrupt one with combat or a camp exit, and listen for positional audio while moving around the NPC. Check concurrent playback in two nearby camps if the save permits. A missing instrument attempt is inconclusive.
 - Static check passed with the seven existing shared-file override warnings. Package verification matched all 477 music hashes, retained the existing audio and confirmed both selectable ranges. The music_pool fixture and listening checks are pending a game launch.
+
+## Optional music installer
+
+The 2.2.1 FOMOD always installs the base mod. The Additional Music checkbox starts off and installs 477 recordings plus their credits when selected. The mandatory data stays at src/gamedata to preserve the existing MO2 development junction. The numbered option folder holds only the additional assets. A fresh game session discovers the optional pack lazily, once per instrument. An absent pack uses the standard theme before any extended track is selected. A missing selected recording in a partial pack falls back to the stock theme.
+
+Test the two installer selections against the packed file manifest. For the game runner, exercise absent and present options with identical stock registrations, and have the fixture remove a selected file from the simulated VFS to verify fallback. Installing over an older merged copy should use MO2 Replace so old files do not remain.
+- Manifest checks on the built ZIP: 455 default files with no additional tracks, or 933 files when Additional Music is selected. All 923 audio hashes match v2.2.0. Both FOMOD XML files parse. Static script checks passed with the existing seven override warnings. MO2 UI and playback tests are pending.
