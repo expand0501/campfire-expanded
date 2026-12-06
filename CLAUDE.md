@@ -76,7 +76,7 @@ Test the two installer selections against the packed file manifest. For the game
 - Run a group reaction with two eligible listeners and listen for both voices. Verify story cleanup waits for its participants.
 - Keep Campfire Expanded above No harmonica. Players can put G.A.M.M.A. Better Mercs Voices above Campfire Expanded to keep its overlapping recordings.
 
-- Validation: workspace static checks passed. LuaJIT 2.0 fixtures passed storyteller eligibility, concurrent reactions, restored prop ownership, and repeated offline cleanup. Archive verification passed both options and matched all 923 audio hashes to 2.2.3. In-game validation is pending.
+- Validation: workspace static checks passed. LuaJIT 2.0 fixtures passed storyteller eligibility, concurrent reactions, restored prop ownership, and repeated offline cleanup. Archive verification passed both options and matched all 923 audio hashes to 2.2.3. Expand confirmed that 2.2.4 was tested in game before the stable release.
 
 ## Publication provenance
 
