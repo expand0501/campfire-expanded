@@ -84,9 +84,17 @@ Test the two installer selections against the packed file manifest. For the game
 - Reference run `20261206-080149` (v2.2.4, profile `v35 - anti-stutter`, Quark, save `rostok_dialog`, scenario `bar_diag`): with camps 17270, 17271 and 17272 talking at once, the second camp's intro played, its joke was rejected for 10 s and the story was cancelled ("could not start theme joke", also seen in Expand's own session for NPC 58929 of camp 17272). Each cancellation fell inside another camp's joke by the timeline.
 - Fix: `sound_manager:set_story` refuses a story while one of its teller themes has a busy group slot. A pending teller line keeps waiting up to 90 s (10 s for other rejections) before the story is cancelled.
 - Not changed: instrument timeouts ("Instrument start timed out"). The director's animpoint picked another action in that window; `reset_to_idle` then waits the normal 25-120 s idle time. That is pacing, not a block.
-- Open, not caused by this fix (Expand and another user, 2026-12-06): camps talk when a save is loaded inside a crowded place, but not when the player walks into the place in an already running game. Not investigated to a result yet. Lead only (unproven): `animpoint:start` asks `sr_camp.get_current_camp` once when the seat starts, so an NPC that comes online before its camp zone object would get no camp.
-- Test: scenario `group_busy` (fixtures), then Bar walk-in check below. Natural playback with two overlapping camps still needs a listen in game.
+- Test: scenario `group_busy` (fixtures). Natural playback with two overlapping camps still needs a listen in game.
 - Reproduce the 2.2.4 problem: load `rostok_dialog`, wait for two camps to tell jokes within the same minute; the later camp plays its intro, then goes quiet.
+
+## 2.2.6 late camp zone
+
+- Report (Expand and another user, 2026-12-06): camps talk when a save is loaded inside a crowded place, not when the player walks in during a running game.
+- Verified in code: vanilla `xr_animpoint:start` asks `get_current_camp(vertex_position)` once. `start` runs when the NPC begins the seat (`action_animpoint:initialize`, or `execute` while `started` is false) and is never repeated while the seat stays started. `xr_walker` and `xr_campfire_point` re-check every update and heal themselves; only animpoint seats (every logged Bar seat) do not.
+- Inference, not observed: an NPC that starts its seat before the camp zone object is online, or whose zone went offline and came back (the old camp is `destroyed`, the seat keeps its `camp` field), stays outside the camp. Loading a save brings zones before NPCs (lower ids), so it never shows.
+- Fix: `sr_camp.script` `adopt_seated_npcs`, run once on the zone's first `update()`. It scans `db.storage` once (online NPCs only, no per-frame work) for animpoint seats with `use_camp`, `started`, no live camp and a seat position inside the zone, and calls the seat's own `stop()`. The vanilla `execute()` then calls `start()` and registers the camp. Logs "Camp <id> adopts seated NPC <id> that started before the zone" for each restart. If that line never shows in real play, the lead was wrong.
+- Test: scenario `late_camp` (fixtures: campless, destroyed-camp, live-camp, outside, not-started and opted-out seats; runs once per zone). Real proof is a walk-in in game: approach the Bar from another level, then look for the log line and for jokes.
+- Reproduce: walk from the Garbage into the Rostok Bar (or leave and re-enter its zone area), wait one story period (25-120 s idle) near a table.
 
 ## Publication provenance
 

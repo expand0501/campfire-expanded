@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.2.5
+-- Campfire Expanded for GAMMA v2.2.6
 local instrument_start_timeout = 10000
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")
@@ -37,6 +37,23 @@ local camp_states = {
 local instrument_themes = {guitar = "play_guitar", harmonica = "play_harmonica"}
 local configured_sequences = {story = story_table, guitar = guitar_table, harmonica = harmonica_table}
 local valid_sequences = {}
+
+-- A seat asks for its camp once, when it starts (xr_animpoint:start). A camp zone that comes online after the seated
+-- NPC, or replaces a destroyed zone, would leave that NPC outside the camp for good. Once per zone, restart such
+-- seats: the vanilla execute() calls start() again and finds the camp.
+local function adopt_seated_npcs(camp)
+	local zone = camp.object
+	if not zone then return end
+	for npc_id, st in pairs(db.storage) do
+		local job = st.active_scheme == "animpoint" and st.animpoint
+		local seat = job and job.use_camp == true and job.animpoint
+		if seat and seat.started and seat.vertex_position and (not seat.camp or seat.camp.destroyed) and
+			zone:inside(seat.vertex_position) then
+			printf("[Campfire Expanded] Camp %s adopts seated NPC %s that started before the zone", camp.id, npc_id)
+			seat:stop()
+		end
+	end
+end
 
 local function sequences_for(state)
 	local sequences = valid_sequences[state]
@@ -78,9 +95,12 @@ function CCampManager:__init(object)
 end
 -- ����������� ��������� �����
 function CCampManager:update()
-	if self.destroyed or not next(self.npc) then
-		return
+	if self.destroyed then return end
+	if not self.adopted then
+		self.adopted = true
+		adopt_seated_npcs(self)
 	end
+	if not next(self.npc) then return end
 	
 	-- ���� ������������� ������� ����� �� ������� - ���� ���������.
 	if not self.sound_manager:is_finished() then

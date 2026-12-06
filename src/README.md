@@ -1,4 +1,4 @@
-﻿# Campfire Expanded for GAMMA v2.2.5
+﻿# Campfire Expanded for GAMMA v2.2.6
 
 Reliability update based on Campfire Expanded for GAMMA. Install in MO2 in place of the previous Campfire Expanded package. Additional Music v2 is unchecked by default. Select it in the installer to add 441 guitar and 36 harmonica recordings. Use MO2’s Replace action when upgrading or changing the option. Replace clears the retired animation and sound config overrides and any previously installed optional music files. Disable the separate Additional Music entry when upgrading. Track sources are installed with the music option. This build restores harmonica playback and takes priority over GAMMA's No harmonica scripts.
 

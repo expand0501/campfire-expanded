@@ -1,5 +1,9 @@
 # Campfire Expanded changelog
 
+## 2.2.6
+
+- Fix camps staying silent when you walk into a place in a running game: a seated NPC asks for its camp only once, when it sits down. If the camp zone came online later, or replaced a destroyed one, the NPC stayed outside the camp. A camp zone now restarts such seats once, when it first updates, so the seat finds the camp.
+
 ## 2.2.5
 
 - Fix camps losing a joke half way when another camp was telling one: jokes and intros are one slot for the whole game. A camp now starts a story only while its teller slot is free, and a line waiting for the slot is kept for up to 90 s instead of 10 s.
