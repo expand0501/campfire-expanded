@@ -94,6 +94,7 @@ Test the two installer selections against the packed file manifest. For the game
 - Inference, not observed: an NPC that starts its seat before the camp zone object is online, or whose zone went offline and came back (the old camp is `destroyed`, the seat keeps its `camp` field), stays outside the camp. Loading a save brings zones before NPCs (lower ids), so it never shows.
 - Fix: `sr_camp.script` `adopt_seated_npcs`, run once on the zone's first `update()`. It scans `db.storage` once (online NPCs only, no per-frame work) for animpoint seats with `use_camp`, `started`, no live camp and a seat position inside the zone, and calls the seat's own `stop()`. The vanilla `execute()` then calls `start()` and registers the camp. Logs "Camp <id> adopts seated NPC <id> that started before the zone" for each restart. If that line never shows in real play, the lead was wrong.
 - Test: scenario `late_camp` (fixtures: campless, destroyed-camp, live-camp, outside, not-started and opted-out seats; runs once per zone). Real proof is a walk-in in game: approach the Bar from another level, then look for the log line and for jokes.
+- Expand confirmed in game on 2026-12-06 ("works") that 2.2.6 fixes the walk-in silence; 2.2.5 and 2.2.6 were released together as 2.2.6. Which of the two fixes (group slot, late zone) mattered in his test is not separated.
 - Reproduce: walk from the Garbage into the Rostok Bar (or leave and re-enter its zone area), wait one story period (25-120 s idle) near a table.
 
 ## Publication provenance
