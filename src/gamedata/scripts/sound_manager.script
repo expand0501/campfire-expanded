@@ -135,6 +135,13 @@ function can_play_theme(npc_id, name)
 	return theme.class_id == "object_sound"
 end
 
+-- A group_snd theme (jokes, intros) is one slot for the whole game: while any NPC speaks it, nobody else can start it.
+local blocked_retry_ms, group_blocked_retry_ms = 10000, 90000
+local function group_slot_busy(name)
+	local theme = name and sound_theme.theme[name]
+	return theme ~= nil and theme.class_id == "npc_sound" and theme.group_snd == true and theme.can_play_group_sound == false
+end
+
 function sound_manager:play_phrase(npc_id, theme)
 	if theme == "nil" then return true end
 	if xr_sound.sound_table[npc_id] or not can_play_theme(npc_id, theme) then return false end
@@ -189,8 +196,10 @@ function sound_manager:update()
 		if not self:play_phrase(npc_id, phrase.theme) then
 			self.next_phrase_attempt = now + 250
 			self.busy_since = self.busy_since or now
-			if now - self.busy_since >= 10000 then
-				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s", self.story.id, phrase.theme, npc_id)
+			local limit = group_slot_busy(phrase.theme) and group_blocked_retry_ms or blocked_retry_ms
+			if now - self.busy_since >= limit then
+				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s after %d s (%s)", self.story.id,
+					phrase.theme, npc_id, limit / 1000, limit == group_blocked_retry_ms and "slot busy" or "rejected")
 				self:cancel_story()
 			end
 			return
@@ -290,6 +299,10 @@ function sound_manager:set_story(story_id)
 	self:cancel_story()
 	local definition = get_story_definition(story_id)
 	if not definition then return false end
+	for index = 0, definition.count - 1 do
+		local phrase = definition.lines[index]
+		if phrase.who == "teller" and group_slot_busy(phrase.theme) then return false end
+	end
 	self.story = CStory(story_id, definition)
 	return true
 end

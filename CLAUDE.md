@@ -78,6 +78,16 @@ Test the two installer selections against the packed file manifest. For the game
 
 - Validation: workspace static checks passed. LuaJIT 2.0 fixtures passed storyteller eligibility, concurrent reactions, restored prop ownership, and repeated offline cleanup. Archive verification passed both options and matched all 923 audio hashes to 2.2.3. Expand confirmed that 2.2.4 was tested in game before the stable release.
 
+## 2.2.5 group sound slot
+
+- Finding (verified): `joke` and `intro_joke` use `group_snd = true`. In vanilla `sound_theme.script` the flag `can_play_group_sound` belongs to the theme, so one NPC anywhere speaks it at a time. It is set when a line starts and cleared in `npc_sound:callback` when the sound ends.
+- Reference run `20261206-080149` (v2.2.4, profile `v35 - anti-stutter`, Quark, save `rostok_dialog`, scenario `bar_diag`): with camps 17270, 17271 and 17272 talking at once, the second camp's intro played, its joke was rejected for 10 s and the story was cancelled ("could not start theme joke", also seen in Expand's own session for NPC 58929 of camp 17272). Each cancellation fell inside another camp's joke by the timeline.
+- Fix: `sound_manager:set_story` refuses a story while one of its teller themes has a busy group slot. A pending teller line keeps waiting up to 90 s (10 s for other rejections) before the story is cancelled.
+- Not changed: instrument timeouts ("Instrument start timed out"). The director's animpoint picked another action in that window; `reset_to_idle` then waits the normal 25-120 s idle time. That is pacing, not a block.
+- Open, not caused by this fix (Expand and another user, 2026-12-06): camps talk when a save is loaded inside a crowded place, but not when the player walks into the place in an already running game. Not investigated to a result yet. Lead only (unproven): `animpoint:start` asks `sr_camp.get_current_camp` once when the seat starts, so an NPC that comes online before its camp zone object would get no camp.
+- Test: scenario `group_busy` (fixtures), then Bar walk-in check below. Natural playback with two overlapping camps still needs a listen in game.
+- Reproduce the 2.2.4 problem: load `rostok_dialog`, wait for two camps to tell jokes within the same minute; the later camp plays its intro, then goes quiet.
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.

@@ -1,5 +1,9 @@
 # Campfire Expanded changelog
 
+## 2.2.5
+
+- Fix camps losing a joke half way when another camp was telling one: jokes and intros are one slot for the whole game. A camp now starts a story only while its teller slot is free, and a line waiting for the slot is kept for up to 90 s instead of 10 s.
+
 ## 2.2.4
 
 - Match camp stories and instrument sequences to tellers who have the required voice lines.
