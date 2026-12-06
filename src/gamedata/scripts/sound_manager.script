@@ -196,18 +196,23 @@ function sound_manager:update()
 			return
 		end
 	else
+		local theme = phrase.theme
 		local choices = phrase.who == "reaction" and {}
+		if not choices then
+			local group_reaction = "campfire_expanded_reaction_" .. theme
+			if sound_theme.theme[group_reaction] then theme = group_reaction end
+		end
 		for npc_id in pairs(self.npc) do
 			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and
-				can_play_theme(npc_id, phrase.theme) and eligible_speaker(npc_id) then
-				if phrase.who == "reaction_all" then
-					self:play_phrase(npc_id, phrase.theme)
-				else
+				can_play_theme(npc_id, theme) and eligible_speaker(npc_id) then
+				if choices then
 					choices[#choices + 1] = npc_id
+				else
+					self:play_phrase(npc_id, theme)
 				end
 			end
 		end
-		if choices and #choices > 0 then self:play_phrase(choices[math.random(#choices)], phrase.theme) end
+		if choices and #choices > 0 then self:play_phrase(choices[math.random(#choices)], theme) end
 	end
 
 	self.story:get_next_phrase()
@@ -267,6 +272,18 @@ end
 
 function story_available(story_id)
 	return get_story_definition(story_id) ~= nil
+end
+
+function can_tell_story(npc_id, story_id)
+	local definition = get_story_definition(story_id)
+	if not definition then return false end
+	for index = 0, definition.count - 1 do
+		local phrase = definition.lines[index]
+		if phrase.who == "teller" and phrase.theme ~= "nil" and not can_play_theme(npc_id, phrase.theme) then
+			return false
+		end
+	end
+	return true
 end
 
 function sound_manager:set_story(story_id)

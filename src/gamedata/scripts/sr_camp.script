@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.2.3
+-- Campfire Expanded for GAMMA v2.2.4
 local instrument_start_timeout = 10000
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")
@@ -167,6 +167,16 @@ function CCampManager:reset_to_idle()
 	self.timeout = 0
 end
 
+local function choose_tellable_sequence(npc_id, state)
+	local choices = {}
+	for _, id in ipairs(sequences_for(state)) do
+		if sound_manager.can_tell_story(npc_id, id) then
+			choices[#choices + 1] = id
+		end
+	end
+	if #choices > 0 then return choices[math.random(#choices)] end
+end
+
 function CCampManager:collect_directors(required_states)
 	local candidates = {}
 	for state in pairs(required_states) do
@@ -184,7 +194,12 @@ function CCampManager:collect_directors(required_states)
 				if member[state] == npc_role.director and
 					(not theme or ((not scheme.description or scheme.base_action ~= scheme.description .. "_weapon") and
 					 sound_manager.can_play_theme(npc_id, theme))) then
-					directors[#directors + 1] = npc_id
+					for _, id in ipairs(sequences_for(state)) do
+						if sound_manager.can_tell_story(npc_id, id) then
+							directors[#directors + 1] = npc_id
+							break
+						end
+					end
 				end
 			end
 		end
@@ -231,8 +246,8 @@ function CCampManager:set_story()
 			return
 		end
 		self.sound_manager:set_storyteller(self.director)
-		local sequences = sequences_for("story")
-		if #sequences == 0 or not self.sound_manager:set_story(sequences[math.random(#sequences)]) then
+		local sequence = choose_tellable_sequence(self.director, "story")
+		if not sequence or not self.sound_manager:set_story(sequence) then
 			self:reset_to_idle()
 			self:notify_members()
 			return
@@ -393,14 +408,15 @@ local function start_instrument(npc, state)
 	if not camp or camp.active_state ~= state or camp.director ~= npc_id or
 		camp.sound_manager_started or time_global() >= camp.timeout or not npc:alive() or npc:best_enemy() then return end
 
-	local themes = sequences_for(state)
-	if #themes == 0 or not sound_manager.can_play_theme(npc_id, instrument_themes[state]) then
+	local sequence = sound_manager.can_play_theme(npc_id, instrument_themes[state]) and
+		choose_tellable_sequence(npc_id, state)
+	if not sequence then
 		camp:reset_to_idle()
 		camp:notify_members()
 		return
 	end
 	camp.sound_manager:set_storyteller(npc_id)
-	if not camp.sound_manager:set_story(themes[math.random(#themes)]) then
+	if not camp.sound_manager:set_story(sequence) then
 		camp:reset_to_idle()
 		camp:notify_members()
 		return

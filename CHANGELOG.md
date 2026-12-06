@@ -1,5 +1,13 @@
 # Campfire Expanded changelog
 
+## 2.2.4
+
+- Match camp stories and instrument sequences to tellers who have the required voice lines.
+- Restore ownership of temporary animation props when loading a save made during an animation.
+- Release camp memberships and seat reservations when campfire-point NPCs go offline.
+- Let eligible listeners play group reactions together.
+- Document how to keep GAMMA's Merc recordings alongside Campfire Expanded.
+
 ## 2.2.3 test build
 
 - Use a shared camp roster for membership and sound playback. Calculate NPC roles in one pass.

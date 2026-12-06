@@ -223,14 +223,18 @@ function action_point_campfire:get_camp_action(camp)
 end
 
 function action_point_campfire:finalize()
-	local npc_id = self.object:id()
+	self:net_destroy(self.object)
+	action_base.finalize(self)
+end
+
+function action_point_campfire:net_destroy(npc)
+	local npc_id = npc:id()
 	self:leave_camp(npc_id)
 	self:release_destination(npc_id)
 	self.current_action = nil
 	self.last_camp_action = nil
 	self.last_camp_role = nil
 	self.__dtimer = nil
-	action_base.finalize(self)
 end
 
 function action_point_campfire:position_riched()

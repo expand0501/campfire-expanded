@@ -68,6 +68,16 @@ Test the two installer selections against the packed file manifest. For the game
 - Natural joke playback at Yanov table 09 (Freedom) and Great Swamps (Clear Sky). Rostok Duty played a joke after the runner scheduled the story. Yanov table 05 remained unoccupied and no Duty NPC occupied a target job. No fatal or Lua runtime errors in the game log.
 - Archive integrity verified. All 923 audio hashes match v2.2.2. The three focused replacements ship 1,040 fewer lines than the retired shared overrides. G.A.M.M.A profile and audible playback of optional recordings remain unverified.
 
+## 2.2.4 review follow-up
+
+- Check an occupied Rostok camp with Snitch and an eligible joke teller. Include a candidate who has the intro but lacks a later line.
+- Save with a spawned instrument or food prop attached. Reload and verify recorded items are reclaimed or removed by exact ID, and that borrowed items survive.
+- Take a campfire-point occupant offline while its camp stays loaded. Verify both membership and vertex are cleared and a new NPC can sit there.
+- Run a group reaction with two eligible listeners and listen for both voices. Verify story cleanup waits for its participants.
+- Keep Campfire Expanded above No harmonica. Players can put G.A.M.M.A. Better Mercs Voices above Campfire Expanded to keep its overlapping recordings.
+
+- Validation: workspace static checks passed. LuaJIT 2.0 fixtures passed storyteller eligibility, concurrent reactions, restored prop ownership, and repeated offline cleanup. Archive verification passed both options and matched all 923 audio hashes to 2.2.3. In-game validation is pending.
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.
