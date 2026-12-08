@@ -110,6 +110,12 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 - Settings: `campfire_expanded_settings.script` holds the defaults table (MCM `def` reads it) and converts values once (on load and Apply).
 - Seat restart (2.2.6 adoption) clears `approved_actions` so vanilla `start()` doesn't duplicate it.
 - Tests (runner `zzz_claude_autotest_campfire`): `mcm_page`, `camp_rules`, `walk_rules` (fixtures, any save); `cordon_music`, `cordon_story`, `cordon_walk` (save `test_cordon`, from Expand). Natural song start and walking jokes need the world scenarios; listening by ear stays with Expand.
+- Run `20261208-085627` (2.3.0 live link, profile `Claude Test`, Quark, save `test_cordon`): 12 PASS, 1 UNCLEAR, 0 FAIL; no Lua errors from the mod (the FATAL blocks in the log are base GAMMA's non-fatal `dotmarks_on_before_secondary_action` callback message). All 7 older fixtures still pass.
+  - `cordon_music`: camp 923, animpoint director 18498, two guitar starts after **12.5 s and 28.1 s** (both would have been cancelled by the old 10 s deadline: confirms the 2.3.0 song fix), intro audio played both times, 0 timeouts. Stock music (Additional Music not installed in that profile).
+  - `cordon_story`: one story (camp 929, `test_story`) with 1 listener; none without.
+  - `cordon_walk`: UNCLEAR, no eligible walking squad came within 40 m in 4 min. Walking jokes are untested in the world (fixtures only).
+  - MCM wrote the new page's defaults into `axr_options.ltx` (normal MCM behavior, values = defaults); nothing else changed.
+  - Still for Expand: hearing a song and a walking joke in game, the MCM page in English and Russian.
 
 ## Publication provenance
 
