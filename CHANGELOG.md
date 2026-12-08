@@ -1,5 +1,15 @@
 # Campfire Expanded changelog
 
+## 2.3.0
+
+- Fix camp songs never starting: the camp gave up after 10 s, before the musician had put his weapon away and picked up the instrument. It now waits up to 45 s.
+- Patrolling NPCs no longer get picked as musicians (their walk kept cancelling the song).
+- Additional Music tracks keep playing when the musician greets you.
+- A camp tells a story only when another NPC there can react to it. Songs still play without listeners.
+- Squads walking near you sometimes tell a joke and laugh. Never in combat, while running or for a lone NPC.
+- New MCM page: shortest and longest pause between camp events, music share, walking jokes on/off, pause per squad, debug log.
+- Every story or song is followed by a pause; a story no longer keeps the camp busy after it ended.
+
 ## 2.2.6
 
 - Fix camps staying silent when you walk into a place in a running game: a seated NPC asks for its camp only once, when it sits down. If the camp zone came online later, or replaced a destroyed one, the NPC stayed outside the camp. A camp zone now restarts such seats once, when it first updates, so the seat finds the camp.

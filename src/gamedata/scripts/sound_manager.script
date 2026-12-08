@@ -1,11 +1,10 @@
 ---------------------------------------------------------------------------------------------------------------------
---	Схема отыгрывания связных звуковых последовательностей.
---	автор:  Диденко Руслан  (Stohe)
-----------------------------------------------------------------------------------------------------------------------
+--	Sound manager for camp stories and music. Original author: Stohe.
+--	Campfire Expanded for GAMMA: validated stories, reaction checks, extended music, group-slot waiting.
+---------------------------------------------------------------------------------------------------------------------
 
---' Таблица содержит менеджеры историй
+-- Shared managers by id (vanilla API).
 local sound_managers = {}
---' Создать новый саунд-менеджер. Нужно передать уникальный айдишник
 function get_sound_manager(id)
 	if sound_managers[id] == nil then
 		sound_managers[id] = sound_manager(id)
@@ -14,18 +13,27 @@ function get_sound_manager(id)
 end
 
 local story_ltx = ini_file("misc\\sound_stories.ltx")
---' Звуковой менеджер содержит в себе список персонажей, которые могут рассказать историю по ролям.
+
+-- Can this NPC speak in a camp sequence right now? Alive, not fighting, not in a dialog.
+function eligible_speaker(npc_id)
+	local storage = npc_id and db.storage[npc_id]
+	local npc = storage and storage.object
+	return npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) or false
+end
+
+-- members: shared roster table (keys = NPC ids). eligible: optional speaker check, defaults to eligible_speaker.
 class "sound_manager"
-function sound_manager:__init(id, members)
+function sound_manager:__init(id, members, eligible)
 	self.id = tostring(id)
 	self.npc = members or {}
-	self.storyteller = nil	--'Кто является рассказчиком
-	self.story = nil		--'Какую историю будет отыгрывать данный менеджер. Один менеджер умеет отыгрывать только одну историю.
+	self.eligible = eligible or eligible_speaker
+	self.storyteller = nil
+	self.story = nil
 	self.playing = {}
-	self.phrase_timeout = nil	--' Хранит время начала паузы между фразами.
-	self.phrase_idle = 0	--' Хранит длину паузы между фразами.
+	self.phrase_timeout = nil
+	self.phrase_idle = 0
 end
---' Зарегистрировать НПС.
+
 function sound_manager:register_npc(npc_id)
 	if npc_id and not self.npc[npc_id] then self.npc[npc_id] = {} end
 end
@@ -43,14 +51,6 @@ end
 
 function sound_manager:set_storyteller(npc_id)
 	self.storyteller = npc_id
-	--printf("Set storyteller sm [%s] = [%s]", self.id, npc_id)
-end
-
---' Обновление
-local function eligible_speaker(npc_id)
-	local storage = npc_id and db.storage[npc_id]
-	local npc = storage and storage.object
-	return npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc)
 end
 
 local music_directory = "characters_voice\\human\\music\\campfire_expanded\\"
@@ -142,6 +142,15 @@ local function group_slot_busy(name)
 	return theme ~= nil and theme.class_id == "npc_sound" and theme.group_snd == true and theme.can_play_group_sound == false
 end
 
+-- reaction_all lines use the per-listener copy of the theme (no group slot) when one exists.
+local function reaction_theme(phrase)
+	if phrase.who == "reaction_all" then
+		local group_reaction = "campfire_expanded_reaction_" .. phrase.theme
+		if sound_theme.theme[group_reaction] then return group_reaction end
+	end
+	return phrase.theme
+end
+
 function sound_manager:play_phrase(npc_id, theme)
 	if theme == "nil" then return true end
 	if xr_sound.sound_table[npc_id] or not can_play_theme(npc_id, theme) then return false end
@@ -155,7 +164,8 @@ end
 
 function sound_manager:update()
 	if not self.story then return end
-	if self.storyteller and not eligible_speaker(self.storyteller) then
+	local eligible = self.eligible
+	if self.storyteller and not eligible(self.storyteller) then
 		self:cancel_story()
 		return
 	end
@@ -163,19 +173,16 @@ function sound_manager:update()
 	for npc_id, theme in pairs(self.playing) do
 		if not rawequal(xr_sound.sound_table[npc_id], theme) then
 			self.playing[npc_id] = nil
-		elseif not eligible_speaker(npc_id) then
+		elseif not eligible(npc_id) then
 			self:stop_phrase(npc_id)
 		end
 	end
+	-- Extended music is a plain sound object outside xr_sound, so other voice lines of the player (a hello when the
+	-- actor walks up) may play over it. Combat and dialogs stop it through the storyteller check above.
 	local music = self.music
 	if music then
-		if xr_sound.sound_table[music.npc_id] then
-			self:stop_phrase(music.npc_id)
-		elseif music.sound:playing() then
-			return
-		else
-			self.music = nil
-		end
+		if music.sound:playing() then return end
+		self.music = nil
 	end
 	if next(self.playing) then return end
 
@@ -188,7 +195,7 @@ function sound_manager:update()
 	if phrase.who == "teller" then
 		if not self.storyteller then self:choose_random_storyteller() end
 		local npc_id = self.storyteller
-		if not eligible_speaker(npc_id) then
+		if not npc_id or not eligible(npc_id) then
 			self:cancel_story()
 			return
 		end
@@ -205,15 +212,11 @@ function sound_manager:update()
 			return
 		end
 	else
-		local theme = phrase.theme
+		local theme = reaction_theme(phrase)
 		local choices = phrase.who == "reaction" and {}
-		if not choices then
-			local group_reaction = "campfire_expanded_reaction_" .. theme
-			if sound_theme.theme[group_reaction] then theme = group_reaction end
-		end
 		for npc_id in pairs(self.npc) do
 			if npc_id ~= self.storyteller and not xr_sound.sound_table[npc_id] and
-				can_play_theme(npc_id, theme) and eligible_speaker(npc_id) then
+				can_play_theme(npc_id, theme) and eligible(npc_id) then
 				if choices then
 					choices[#choices + 1] = npc_id
 				else
@@ -234,7 +237,7 @@ end
 function sound_manager:choose_random_storyteller()
 	local choices = {}
 	for npc_id in pairs(self.npc) do
-		if eligible_speaker(npc_id) then choices[#choices + 1] = npc_id end
+		if self.eligible(npc_id) then choices[#choices + 1] = npc_id end
 	end
 	self.storyteller = #choices > 0 and choices[math.random(#choices)] or nil
 end
@@ -293,6 +296,19 @@ function can_tell_story(npc_id, story_id)
 		end
 	end
 	return true
+end
+
+-- Can this NPC voice at least one reaction line of the story? A story without reaction lines has no listeners.
+function can_react(npc_id, story_id)
+	local definition = get_story_definition(story_id)
+	if not definition then return false end
+	for index = 0, definition.count - 1 do
+		local phrase = definition.lines[index]
+		if phrase.who ~= "teller" and phrase.theme ~= "nil" and can_play_theme(npc_id, reaction_theme(phrase)) then
+			return true
+		end
+	end
+	return false
 end
 
 function sound_manager:set_story(story_id)

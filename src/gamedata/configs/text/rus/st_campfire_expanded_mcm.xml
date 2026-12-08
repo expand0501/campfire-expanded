@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Campfire Expanded for GAMMA by Expand - MCM -->
+<string_table>
+	<string id="ui_mcm_menu_campfire_expanded">
+		<text>Campfire Expanded</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_title">
+		<text>Campfire Expanded</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_author">
+		<text>Автор: Expand</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_camp_title">
+		<text>Истории и музыка в лагерях</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_min">
+		<text>Самая короткая пауза между событиями лагеря (с)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_min_desc">
+		<text>После каждой истории или песни лагерь ждёт случайное время между самой короткой и самой длинной паузой. Меньше = в лагерях чаще рассказывают и играют.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_max">
+		<text>Самая длинная пауза между событиями лагеря (с)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_max_desc">
+		<text>Верхняя граница случайной паузы после истории или песни. Если она меньше самой короткой паузы, используется самая короткая.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_share">
+		<text>Доля музыки (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_share_desc">
+		<text>Вероятность, что следующим событием лагеря будет песня на гитаре или губной гармошке, а не история. 0 = только истории, 100 = только музыка. Если в лагере никто не может выполнить выбранное, звучит другое.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_title">
+		<text>Отряды в пути</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_talk">
+		<text>Отряды шутят на ходу</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_talk_desc">
+		<text>Двое или больше бойцов отряда, идущих рядом с вами, иногда рассказывают анекдот и смеются. Никогда в бою, на бегу или в одиночку.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_pause">
+		<text>Пауза для отряда (с)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_pause_desc">
+		<text>Сколько отряд ждёт после анекдота в пути, прежде чем рассказать следующий. Меньше = больше разговоров.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug_title">
+		<text>Отладка</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug">
+		<text>Отладочный лог</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug_desc">
+		<text>Пишет события лагерей и анекдоты в пути в лог игры (метка [Campfire Expanded]). Для отчётов об ошибках.</text>
+	</string>
+</string_table>

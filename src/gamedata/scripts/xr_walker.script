@@ -30,10 +30,9 @@ function action_walker_activity:__init (npc, action_name, storage) super(nil, ac
 
 	for k,v in pairs(self.avail_actions) do
 		-- Убираем те действия, которые не подходят по прекондишну
-		-- Guitar/harmonica predicates require the camp argument. This scheme
-		-- builds the approved-action list before the NPC is registered at a camp;
-		-- pass true here so eligible awake walkers can be selected as directors.
-		if v.predicate(npc:id(), true)==true then
+		-- Vanilla: without a camp argument the guitar/harmonica predicates refuse, so walkers never lead a song.
+		-- Their patrol keeps overriding the instrument animation, so the song would never start.
+		if v.predicate(npc:id())==true then
 			self.st.approved_actions[#self.st.approved_actions+1] = v
 		end
 	end

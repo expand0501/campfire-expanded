@@ -1,0 +1,134 @@
+-- Campfire Expanded for GAMMA by Expand
+-- Walking talk: now and then a squad walking near the player tells a joke (intro, joke, laughs). One talk at a time:
+-- jokes and intros share one voice slot for the whole game anyway (group_snd, see sound_manager.script).
+-- Settings (MCM): on/off, pause per squad. Everything else is fixed here.
+
+local scan_interval = 5000          -- ms between searches for a walking squad
+local update_interval = 250         -- ms between sound updates while a joke plays
+local hear_distance_sqr = 40 * 40   -- squad members this close to the player can start a talk
+local group_distance_sqr = 15 * 15  -- listeners this close to the teller take part
+local talk_story = "test_story"     -- the joke sequence of sound_stories.ltx
+local no_squad = 65535
+
+local walk, run, danger = move.walk, move.run, anim.danger
+
+local next_scan = 0
+local next_update = 0
+local talk              -- {manager = sound_manager, squad_id = number}
+local squad_ready = {}  -- squad id -> time_global() when that squad may talk again
+
+-- May this NPC take part (start or keep talking)? Not fighting, alerted, running, wounded, in a dialog or at a camp.
+function can_talk(npc_id)
+	local st = npc_id and db.storage[npc_id]
+	local npc = st and st.object
+	return npc and not st.registred_camp and npc:alive() and not npc:best_enemy() and npc:movement_type() ~= run and
+		npc:mental_state() ~= danger and not IsWounded(npc) and not xr_meet.is_meet(npc) or false
+end
+
+-- A squad with a walking teller and at least one walking listener close to him, near the player.
+local function find_talk(now)
+	local actor_pos = db.actor:position()
+	local squads = {}
+	local online = db.OnlineStalkers
+	for i = 1, #online do
+		local id = online[i]
+		local st = db.storage[id]
+		local npc = st and st.object
+		if npc and npc:position():distance_to_sqr(actor_pos) <= hear_distance_sqr and npc:movement_type() == walk and
+			can_talk(id) then
+			local se = alife_object(id)
+			local squad_id = se and se.group_id
+			if squad_id and squad_id ~= no_squad and now >= (squad_ready[squad_id] or 0) then
+				local members = squads[squad_id]
+				if not members then
+					members = {}
+					squads[squad_id] = members
+				end
+				members[#members + 1] = npc
+			end
+		end
+	end
+
+	for squad_id, members in pairs(squads) do
+		local count = #members
+		if count >= 2 then
+			local first = math.random(count)
+			for k = 0, count - 1 do
+				local teller = members[(first + k - 1) % count + 1]
+				local teller_id = teller:id()
+				if sound_manager.can_tell_story(teller_id, talk_story) then
+					local position = teller:position()
+					local roster = {[teller_id] = {}}
+					local listeners = 0
+					for j = 1, count do
+						local other = members[j]
+						local other_id = other:id()
+						if other_id ~= teller_id and other:position():distance_to_sqr(position) <= group_distance_sqr and
+							sound_manager.can_react(other_id, talk_story) then
+							roster[other_id] = {}
+							listeners = listeners + 1
+						end
+					end
+					if listeners > 0 then return squad_id, teller_id, roster end
+				end
+			end
+		end
+	end
+end
+
+local function start_talk(now)
+	local squad_id, teller_id, roster = find_talk(now)
+	if not squad_id then return end
+	local manager = sound_manager.sound_manager("walk_talk", roster, can_talk)
+	manager:set_storyteller(teller_id)
+	-- Refused while another NPC tells a joke: try again at the next search.
+	if not manager:set_story(talk_story) then return end
+	talk = {manager = manager, squad_id = squad_id}
+	next_update = now + update_interval
+	campfire_expanded_settings.log("Walking squad %s: NPC %s tells a joke", squad_id, teller_id)
+	manager:update()
+end
+
+local function end_talk(now)
+	if not talk then return end
+	talk.manager:cancel_story()
+	squad_ready[talk.squad_id] = now + campfire_expanded_settings.get().walk_pause_ms
+	talk = nil
+end
+
+local function actor_on_update()
+	local now = time_global()
+	if talk then
+		if now < next_update then return end
+		next_update = now + update_interval
+		local manager = talk.manager
+		manager:update()
+		if manager:is_finished() then end_talk(now) end
+		return
+	end
+	if now < next_scan then return end
+	next_scan = now + scan_interval
+	if campfire_expanded_settings.get().walk_talk then start_talk(now) end
+end
+
+-- The squad and teller of the joke being told, or nil.
+function current_talk()
+	if talk then return talk.squad_id, talk.manager.storyteller end
+end
+
+-- Called by campfire_expanded_settings after MCM Apply.
+function on_settings_changed(values)
+	if talk and not values.walk_talk then end_talk(time_global()) end
+end
+
+local function reset()
+	if talk then talk.manager:cancel_story() end
+	talk = nil
+	squad_ready = {}
+	next_scan = 0
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_update", actor_on_update)
+	RegisterScriptCallback("actor_on_net_destroy", reset)
+end

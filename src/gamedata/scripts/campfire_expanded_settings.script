@@ -1,0 +1,51 @@
+-- Campfire Expanded for GAMMA by Expand
+-- Settings: one defaults table (also the MCM defaults), read once when the game starts and again on MCM Apply.
+MCM_ID = "campfire_expanded"
+
+defaults = {
+	pause_min = 25,       -- seconds between camp events, lower bound
+	pause_max = 120,      -- seconds between camp events, upper bound
+	music_share = 35,     -- % of camp events that are music (0 = stories only, 100 = music only)
+	walk_talk = true,     -- squads tell jokes while walking
+	walk_pause = 180,     -- seconds before the same squad tells another walking joke
+	debug = false,        -- extra log lines
+}
+
+local values
+
+local function read(key)
+	local v = ui_mcm and ui_mcm.get(MCM_ID .. "/" .. key)
+	if v == nil then v = defaults[key] end
+	return v
+end
+
+local function load_values()
+	local pause_min = math.floor((tonumber(read("pause_min")) or defaults.pause_min) * 1000)
+	local pause_max = math.floor((tonumber(read("pause_max")) or defaults.pause_max) * 1000)
+	values = {
+		pause_min_ms = pause_min,
+		pause_max_ms = math.max(pause_min, pause_max),
+		music_share = math.min(100, math.max(0, tonumber(read("music_share")) or defaults.music_share)),
+		walk_talk = read("walk_talk") == true,
+		walk_pause_ms = math.floor((tonumber(read("walk_pause")) or defaults.walk_pause) * 1000),
+		debug = read("debug") == true,
+	}
+end
+
+function get()
+	if not values then load_values() end
+	return values
+end
+
+function log(fmt, ...)
+	if get().debug then printf("[Campfire Expanded] " .. fmt, ...) end
+end
+
+local function on_option_change()
+	load_values()
+	campfire_expanded_walk_talk.on_settings_changed(values)
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_option_change", on_option_change)
+end

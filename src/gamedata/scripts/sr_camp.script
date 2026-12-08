@@ -1,39 +1,32 @@
--- Campfire Expanded for GAMMA v2.2.6
-local instrument_start_timeout = 10000
+-- Campfire Expanded for GAMMA v2.3.0
+-- Camp manager: after a pause (MCM) a camp picks its next event, a story or a song, and the NPC who leads it
+-- (the director). Based on the vanilla sr_camp.script; binder: bind_camp.script, seats: xr_animpoint,
+-- xr_campfire_point, xr_walker.
+
+-- A song starts from the animation callback start_guitar / start_harmonica, after the director has strapped his
+-- weapon, changed pose and finished the "take the instrument" clip. 10 s was too short (2.2.6 log: every start
+-- timed out with the director still in the instrument action).
+local instrument_start_timeout = 45000
+local story_start_delay = 5000
+local start_timeouts = {story = story_start_delay, guitar = instrument_start_timeout, harmonica = instrument_start_timeout}
+
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")
 -- Read the configured story list and give jokes a modest extra weight.
 local configured_stories = parse_names(camp_ini:r_string_ex("camp", "stories") or "test_story")
 local story_table = {}
 for i = 1, #configured_stories do
-    story_table[#story_table + 1] = configured_stories[i]
+	story_table[#story_table + 1] = configured_stories[i]
 end
 -- GAMMA has one joke sequence (test_story); four entries give it roughly 27%
 -- probability per story event while preserving all eleven ordinary stories.
 for i = 1, 3 do
-    story_table[#story_table + 1] = "test_story"
+	story_table[#story_table + 1] = "test_story"
 end
 local guitar_table = parse_names(camp_ini:r_string_ex("camp", "guitar_themes") or "test_guitar")
 local harmonica_table = parse_names(camp_ini:r_string_ex("camp", "harmonica_themes") or "test_harmonica")
-local camp_states = {
-	idle = {
-		min_time = 25000, max_time = 120000,
-		transitions = {"story", "story", "story", "story", "story", "story", "story", "guitar", "guitar", "harmonica", "harmonica"},
-	},
-	story = {
-		min_time = 30000, max_time = 120000, timeout = 5000,
-		transitions = {"idle", "harmonica", "harmonica", "guitar", "guitar"},
-	},
-	guitar = {
-		min_time = 30000, max_time = 120000, timeout = instrument_start_timeout,
-		transitions = {"idle", "story"},
-	},
-	harmonica = {
-		min_time = 30000, max_time = 120000, timeout = instrument_start_timeout,
-		transitions = {"idle", "story"},
-	},
-}
 
+local music_states = {"guitar", "harmonica"}
 local instrument_themes = {guitar = "play_guitar", harmonica = "play_harmonica"}
 local configured_sequences = {story = story_table, guitar = guitar_table, harmonica = harmonica_table}
 local valid_sequences = {}
@@ -51,6 +44,8 @@ local function adopt_seated_npcs(camp)
 			zone:inside(seat.vertex_position) then
 			printf("[Campfire Expanded] Camp %s adopts seated NPC %s that started before the zone", camp.id, npc_id)
 			seat:stop()
+			-- start() appends to the list without clearing it.
+			job.approved_actions = {}
 		end
 	end
 end
@@ -66,34 +61,58 @@ local function sequences_for(state)
 	return sequences
 end
 
+-- A song the NPC can play. Songs need no listeners.
+local function choose_song(npc_id, state)
+	local choices = {}
+	for _, id in ipairs(sequences_for(state)) do
+		if sound_manager.can_tell_story(npc_id, id) then choices[#choices + 1] = id end
+	end
+	if #choices > 0 then return choices[math.random(#choices)] end
+end
+
+-- A story the teller can tell and at least one other speaker can react to.
+local function choose_story(teller_id, speakers)
+	local choices = {}
+	for _, id in ipairs(sequences_for("story")) do
+		if sound_manager.can_tell_story(teller_id, id) then
+			for i = 1, #speakers do
+				local listener_id = speakers[i]
+				if listener_id ~= teller_id and sound_manager.can_react(listener_id, id) then
+					choices[#choices + 1] = id
+					break
+				end
+			end
+		end
+	end
+	if #choices > 0 then return choices[math.random(#choices)] end
+end
+
 --------------------------------------------------------------------------------
--- ����� CCampManager
+-- CCampManager
 --------------------------------------------------------------------------------
--- ���� �������� ���� �������� � �������� ��������� ����� (������� �������, ������, ��������), � �� � �������� �������� ����������
--- ���� ���������� ���� ���������, � ������� ����� ������ �������� ������ ��������� ��������� �����, �������� xr_animpoint
 class "CCampManager"
 function CCampManager:__init(object)
 	self.object = object
 	self.id = object:id()
-
 	self.npc = {}
-	
-	-- ��������� ��� ��������� ������. ���������� �������� �������, ��������� ��������� ���������
-	self.director = nil
-	-- ������� ���������
-	self.active_state = "idle"
-	--' ��� ����� ������� ������ �������
+	-- One roster shared with the sound manager.
 	self.sound_manager = sound_manager.sound_manager("camp" .. self.id, self.npc)
-	self.sound_manager_started = true
-	-- ��������� �����
-
-	self.active_state_time = 0
-	self.timeout = 0
 	self.idle_talker = nil
 	self.idle_voice_time = 0
-	self.instrument_sequence_started = false
+	self:enter_idle()
 end
--- ����������� ��������� �����
+
+-- Pause before the next event. Fields: active_state, director, active_state_time (end of the pause),
+-- timeout (deadline for the event to start, 0 = none), sequence_started (its story or song is playing).
+function CCampManager:enter_idle()
+	local settings = campfire_expanded_settings.get()
+	self.active_state = "idle"
+	self.director = nil
+	self.sequence_started = false
+	self.timeout = 0
+	self.active_state_time = time_global() + math.random(settings.pause_min_ms, settings.pause_max_ms)
+end
+
 function CCampManager:update()
 	if self.destroyed then return end
 	if not self.adopted then
@@ -101,60 +120,48 @@ function CCampManager:update()
 		adopt_seated_npcs(self)
 	end
 	if not next(self.npc) then return end
-	
-	-- ���� ������������� ������� ����� �� ������� - ���� ���������.
+
+	-- A story or song is playing: wait for its end.
 	if not self.sound_manager:is_finished() then
 		self.sound_manager:update()
 		return
 	end
 
-	if (self.sound_manager_started == false) then
-	
-		if self.timeout ~= 0 and time_global() >= self.timeout then
-			self.timeout = 0
+	local now = time_global()
+	if self.active_state ~= "idle" then
+		if self.sequence_started then
+			-- The story or song is over: pause before the next one.
+			self:reset_to_idle()
+			self:notify_members()
+		elseif self.timeout ~= 0 and now >= self.timeout then
 			if self.active_state == "story" then
 				self:set_story()
 			else
-				if self.active_state ~= "idle" then
-					printf("[Campfire Expanded] Instrument start timed out in camp %s", self.id)
-				end
+				self:log_instrument_timeout()
 				self:reset_to_idle()
 				self:notify_members()
 			end
 		end
-		
 		return
 	end
 
-	-- ���� ���-�� ������� �������� �����, ���� ���� �� ���������.
-	if (self.idle_talker ~= nil) then
-		if (xr_sound.sound_table[self.idle_talker]) then
-			return
-		else
-			self.idle_talker = nil
-		end
-	end
-	
-	-- ����� ��������� �����. ��� �������� ��� ������ ������.
-	--printf("camp time %s", tostring(self.active_state_time - time_global()))
-	local instrument_state_finished = (self.active_state == "harmonica" or self.active_state == "guitar")
-		and self.instrument_sequence_started
-	if instrument_state_finished or (self.active_state_time < time_global()) then
-		self:set_next_state()
-		self.sound_manager_started = self.active_state == "idle"
-		self:notify_members()
+	-- Someone is muttering an idle line: let him finish.
+	if self.idle_talker then
+		if xr_sound.sound_table[self.idle_talker] then return end
+		self.idle_talker = nil
 	end
 
-	if self.active_state == "idle" and time_global() >= self.idle_voice_time then
-		self.idle_voice_time = time_global() + 10000
-		local talkers = {}
-		for npc_id in pairs(self.npc) do
-			local st = db.storage[npc_id]
-			local npc = st and st.object
-			if npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) then
-				talkers[#talkers + 1] = npc_id
-			end
+	if now >= self.active_state_time then
+		self:start_next_event()
+		if self.active_state ~= "idle" then
+			self:notify_members()
+			return
 		end
+	end
+
+	if now >= self.idle_voice_time then
+		self.idle_voice_time = now + 10000
+		local talkers = self:eligible_members()
 		if #talkers > 0 then
 			local npc_id = talkers[math.random(#talkers)]
 			if not xr_sound.sound_table[npc_id] then
@@ -164,6 +171,23 @@ function CCampManager:update()
 			end
 		end
 	end
+end
+
+function CCampManager:eligible_members()
+	local list = {}
+	for npc_id in pairs(self.npc) do
+		if sound_manager.eligible_speaker(npc_id) then list[#list + 1] = npc_id end
+	end
+	return list
+end
+
+function CCampManager:log_instrument_timeout()
+	local st = self.director and db.storage[self.director]
+	local mgr = st and st.state_mgr
+	local animation = mgr and mgr.animation
+	local states = animation and animation.states
+	printf("[Campfire Expanded] Instrument start timed out in camp %s (director %s, state %s, animation %s)", self.id,
+		tostring(self.director), tostring(mgr and mgr.target_state), tostring(states and states.current_state))
 end
 
 function CCampManager:notify_members()
@@ -178,47 +202,32 @@ function CCampManager:notify_members()
 end
 
 function CCampManager:reset_to_idle()
-	self.director = nil
-	self.timeout = 0
-	self.sound_manager_started = true
 	self.sound_manager:cancel_story()
 	self.sound_manager:set_storyteller(nil)
-	self:set_next_state("idle")
-	self.timeout = 0
+	self:enter_idle()
 end
 
-local function choose_tellable_sequence(npc_id, state)
-	local choices = {}
-	for _, id in ipairs(sequences_for(state)) do
-		if sound_manager.can_tell_story(npc_id, id) then
-			choices[#choices + 1] = id
-		end
-	end
-	if #choices > 0 then return choices[math.random(#choices)] end
-end
-
-function CCampManager:collect_directors(required_states)
-	local candidates = {}
-	for state in pairs(required_states) do
-		if state ~= "idle" and #sequences_for(state) > 0 then candidates[state] = {} end
-	end
-	if not next(candidates) then return candidates end
-
-	for npc_id, member in pairs(self.npc) do
+-- Who can lead each kind of event now: story tellers need a listener, musicians an instrument action and a song.
+function CCampManager:collect_directors()
+	local candidates = {story = {}, guitar = {}, harmonica = {}}
+	local speakers = self:eligible_members()
+	for i = 1, #speakers do
+		local npc_id = speakers[i]
+		local member = self.npc[npc_id]
 		local st = db.storage[npc_id]
-		local npc = st and st.object
 		local scheme = st and st.active_scheme and st[st.active_scheme]
-		if scheme and npc and npc:alive() and not npc:best_enemy() and not xr_meet.is_meet(npc) then
-			for state, directors in pairs(candidates) do
-				local theme = instrument_themes[state]
-				if member[state] == npc_role.director and
-					(not theme or ((not scheme.description or scheme.base_action ~= scheme.description .. "_weapon") and
-					 sound_manager.can_play_theme(npc_id, theme))) then
-					for _, id in ipairs(sequences_for(state)) do
-						if sound_manager.can_tell_story(npc_id, id) then
-							directors[#directors + 1] = npc_id
-							break
-						end
+		if scheme then
+			if member.story == npc_role.director and #sequences_for("story") > 0 and choose_story(npc_id, speakers) then
+				candidates.story[#candidates.story + 1] = npc_id
+			end
+			-- A seat that picked its armed pose keeps it (vanilla xr_animpoint), so it can't take an instrument.
+			local armed = scheme.description and scheme.base_action == scheme.description .. "_weapon"
+			if not armed then
+				for _, state in ipairs(music_states) do
+					if member[state] == npc_role.director and sound_manager.can_play_theme(npc_id, instrument_themes[state]) and
+						choose_song(npc_id, state) then
+						local list = candidates[state]
+						list[#list + 1] = npc_id
 					end
 				end
 			end
@@ -227,29 +236,40 @@ function CCampManager:collect_directors(required_states)
 	return candidates
 end
 
-function CCampManager:set_next_state(requested)
-	local weighted = requested and {requested} or camp_states[self.active_state].transitions
-	local required = {}
-	for _, state in ipairs(weighted) do required[state] = true end
-	local candidates = self:collect_directors(required)
-	local choices = {}
-	for _, state in ipairs(weighted) do
-		if state == "idle" or (candidates[state] and #candidates[state] > 0) then choices[#choices + 1] = state end
+-- Music share (MCM): the chance that the event is a song. When the chosen kind has nobody to lead it, the other kind
+-- plays instead, except at 0 % (stories only) and 100 % (music only).
+function CCampManager:start_next_event()
+	local settings = campfire_expanded_settings.get()
+	local share = settings.music_share
+	local candidates = self:collect_directors()
+	local music = {}
+	for _, state in ipairs(music_states) do
+		if #candidates[state] > 0 then music[#music + 1] = state end
 	end
-	local state = "idle"
-	if #choices == 1 then
-		state = choices[1]
-	elseif #choices > 1 then
-		state = choices[math.random(#choices)]
+	local song = #music > 0 and share > 0 and music[math.random(#music)] or nil
+	local story = #candidates.story > 0 and share < 100 and "story" or nil
+	local state
+	if math.random(100) <= share then
+		state = song or story
+	else
+		state = story or song
 	end
-	local directors = candidates[state]
-	self.director = directors and directors[math.random(#directors)] or nil
+	if not state then
+		self:enter_idle()
+		return
+	end
+	self:start_event(state, candidates[state])
+end
+
+function CCampManager:start_event(state, directors)
+	local director = directors and directors[math.random(#directors)]
+	if not director then return false end
 	self.active_state = state
-	self.instrument_sequence_started = false
-	local config = camp_states[state]
-	local now = time_global()
-	self.active_state_time = now + math.random(config.min_time, config.max_time)
-	self.timeout = config.timeout and now + config.timeout or 0
+	self.director = director
+	self.sequence_started = false
+	self.timeout = time_global() + start_timeouts[state]
+	campfire_expanded_settings.log("Camp %s starts %s, director %s", self.id, state, director)
+	return true
 end
 
 function CCampManager:get_director()
@@ -257,39 +277,27 @@ function CCampManager:get_director()
 end
 
 function CCampManager:set_story()
-	if self.active_state == "story" then
-		local st = self.director and db.storage[self.director]
-		local npc = st and st.object
-		if not npc or not npc:alive() or npc:best_enemy() or xr_meet.is_meet(npc) then
-			self:reset_to_idle()
-			self:notify_members()
-			return
-		end
-		self.sound_manager:set_storyteller(self.director)
-		local sequence = choose_tellable_sequence(self.director, "story")
-		if not sequence or not self.sound_manager:set_story(sequence) then
-			self:reset_to_idle()
-			self:notify_members()
-			return
-		end
-		self.sound_manager_started = true
-		self.sound_manager:update()
-	elseif(self.active_state=="idle") then
-		self.sound_manager_started = true
-	end
-end
--- ���������� ������� �������� �����
-function CCampManager:get_camp_action(npc_id)
-	if self.destroyed then return end
-	if(npc_id==nil) then
-		printf("Trying to use destroyed object!")
-	end
-	if(self.npc[npc_id]==nil) then
+	if self.active_state ~= "story" then return end
+	local director = self.director
+	local sequence = sound_manager.eligible_speaker(director) and choose_story(director, self:eligible_members())
+	self.sound_manager:set_storyteller(director)
+	if not sequence or not self.sound_manager:set_story(sequence) then
+		campfire_expanded_settings.log("Camp %s drops its story: no teller, listener or free voice slot", self.id)
+		self:reset_to_idle()
+		self:notify_members()
 		return
 	end
+	self.sequence_started = true
+	self.timeout = 0
+	self.sound_manager:update()
+end
+
+function CCampManager:get_camp_action(npc_id)
+	if self.destroyed or npc_id == nil or self.npc[npc_id] == nil then return end
 	return self.active_state, self.director == npc_id
 end
--- ��������� ��������� � ����
+
+-- Roles from the seat's approved actions: sitting poses lead stories, instrument actions lead songs.
 local function refresh_roles(member, actions, description)
 	local default_role = type(actions) == "table" and npc_role.listener or npc_role.noone
 	member.story = default_role
@@ -420,30 +428,26 @@ function on_game_start()
 	end
 end
 
+-- Animation callback ({f = sr_camp.start_guitar} in the instrument "into" clips). A late call after the camp moved on
+-- is ignored by the state and director checks.
 local function start_instrument(npc, state)
 	if not npc then return end
 	local npc_id = npc:id()
 	local st = db.storage[npc_id]
 	local camp = get_camp(st and st.registred_camp)
-	if not camp or camp.active_state ~= state or camp.director ~= npc_id or
-		camp.sound_manager_started or time_global() >= camp.timeout or not npc:alive() or npc:best_enemy() then return end
+	if not camp or camp.active_state ~= state or camp.director ~= npc_id or camp.sequence_started or
+		not sound_manager.eligible_speaker(npc_id) then return end
 
-	local sequence = sound_manager.can_play_theme(npc_id, instrument_themes[state]) and
-		choose_tellable_sequence(npc_id, state)
-	if not sequence then
-		camp:reset_to_idle()
-		camp:notify_members()
-		return
-	end
+	local sequence = sound_manager.can_play_theme(npc_id, instrument_themes[state]) and choose_song(npc_id, state)
 	camp.sound_manager:set_storyteller(npc_id)
-	if not camp.sound_manager:set_story(sequence) then
+	if not sequence or not camp.sound_manager:set_story(sequence) then
 		camp:reset_to_idle()
 		camp:notify_members()
 		return
 	end
-	camp.instrument_sequence_started = true
-	camp.sound_manager_started = true
+	camp.sequence_started = true
 	camp.timeout = 0
+	campfire_expanded_settings.log("Camp %s: NPC %s plays %s", camp.id, npc_id, sequence)
 	camp.sound_manager:update()
 end
 

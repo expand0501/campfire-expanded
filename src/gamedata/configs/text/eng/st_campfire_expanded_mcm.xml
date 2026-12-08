@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Campfire Expanded for GAMMA by Expand - MCM -->
+<string_table>
+	<string id="ui_mcm_menu_campfire_expanded">
+		<text>Campfire Expanded</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_title">
+		<text>Campfire Expanded</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_author">
+		<text>by Expand</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_camp_title">
+		<text>Camp stories and music</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_min">
+		<text>Shortest pause between camp events (s)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_min_desc">
+		<text>After every story or song a camp waits a random time between the shortest and the longest pause before the next one. Lower = camps talk and play more often.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_max">
+		<text>Longest pause between camp events (s)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_pause_max_desc">
+		<text>Upper end of the random pause after each story or song. If it is below the shortest pause, the shortest pause is used.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_share">
+		<text>Music share (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_share_desc">
+		<text>Chance that a camp's next event is a guitar or harmonica song instead of a story. 0 = stories only, 100 = music only. If nobody at the camp can do the chosen kind, the other kind plays.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_title">
+		<text>Walking squads</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_talk">
+		<text>Squads joke while walking</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_talk_desc">
+		<text>Two or more members of a squad walking together near you sometimes tell a joke and laugh. Never in combat, while running or for a lone NPC.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_pause">
+		<text>Pause per squad (s)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_walk_pause_desc">
+		<text>How long a squad waits after a walking joke before it tells another one. Lower = more talk.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug_title">
+		<text>Debug</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug">
+		<text>Debug log</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_debug_desc">
+		<text>Writes camp events and walking jokes to the game log (tag [Campfire Expanded]). For bug reports.</text>
+	</string>
+</string_table>

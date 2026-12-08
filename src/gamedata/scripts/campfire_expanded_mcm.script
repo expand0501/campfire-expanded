@@ -1,0 +1,24 @@
+-- Campfire Expanded for GAMMA - MCM menu by Expand
+-- MCM only builds menus from scripts named *_mcm.script. Defaults and reading: campfire_expanded_settings.script.
+
+function on_mcm_load()
+	local d = campfire_expanded_settings.defaults
+	return {
+		id = campfire_expanded_settings.MCM_ID, sh = true, gr = {
+			{ id = "title", type = "slide", link = "ui_options_slider_radio", text = "ui_mcm_campfire_expanded_title", size = {512, 50}, spacing = 20 },
+			{ id = "author", type = "desc", text = "ui_mcm_campfire_expanded_author", clr = {255, 160, 160, 160} },
+
+			{ id = "camp_title", type = "title", text = "ui_mcm_campfire_expanded_camp_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "pause_min", type = "track", val = 2, min = 10, max = 300, step = 5, def = d.pause_min, prec = 0 },
+			{ id = "pause_max", type = "track", val = 2, min = 10, max = 600, step = 5, def = d.pause_max, prec = 0 },
+			{ id = "music_share", type = "track", val = 2, min = 0, max = 100, step = 5, def = d.music_share, prec = 0 },
+
+			{ id = "walk_title", type = "title", text = "ui_mcm_campfire_expanded_walk_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "walk_talk", type = "check", val = 1, def = d.walk_talk },
+			{ id = "walk_pause", type = "track", val = 2, min = 60, max = 1800, step = 30, def = d.walk_pause, prec = 0 },
+
+			{ id = "debug_title", type = "title", text = "ui_mcm_campfire_expanded_debug_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "debug", type = "check", val = 1, def = d.debug },
+		}
+	}
+end

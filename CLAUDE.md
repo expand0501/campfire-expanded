@@ -83,7 +83,7 @@ Test the two installer selections against the packed file manifest. For the game
 - Finding (verified): `joke` and `intro_joke` use `group_snd = true`. In vanilla `sound_theme.script` the flag `can_play_group_sound` belongs to the theme, so one NPC anywhere speaks it at a time. It is set when a line starts and cleared in `npc_sound:callback` when the sound ends.
 - Reference run `20261206-080149` (v2.2.4, profile `v35 - anti-stutter`, Quark, save `rostok_dialog`, scenario `bar_diag`): with camps 17270, 17271 and 17272 talking at once, the second camp's intro played, its joke was rejected for 10 s and the story was cancelled ("could not start theme joke", also seen in Expand's own session for NPC 58929 of camp 17272). Each cancellation fell inside another camp's joke by the timeline.
 - Fix: `sound_manager:set_story` refuses a story while one of its teller themes has a busy group slot. A pending teller line keeps waiting up to 90 s (10 s for other rejections) before the story is cancelled.
-- Not changed: instrument timeouts ("Instrument start timed out"). The director's animpoint picked another action in that window; `reset_to_idle` then waits the normal 25-120 s idle time. That is pacing, not a block.
+- Not changed in 2.2.5: instrument timeouts ("Instrument start timed out"). The note here said the director's animpoint picked another action in that window. **Wrong** (corrected 2026-12-08): in run `20261206-080149` the director switched to the instrument action (`animpoint_sit_knee_guitar`, `animpoint_sit_ass_harmonica`) and left it only when the 10 s deadline reset the camp. See 2.3.0.
 - Test: scenario `group_busy` (fixtures). Natural playback with two overlapping camps still needs a listen in game.
 - Reproduce the 2.2.4 problem: load `rostok_dialog`, wait for two camps to tell jokes within the same minute; the later camp plays its intro, then goes quiet.
 
@@ -96,6 +96,20 @@ Test the two installer selections against the packed file manifest. For the game
 - Test: scenario `late_camp` (fixtures: campless, destroyed-camp, live-camp, outside, not-started and opted-out seats; runs once per zone). Real proof is a walk-in in game: approach the Bar from another level, then look for the log line and for jokes.
 - Expand confirmed in game on 2026-12-06 ("works") that 2.2.6 fixes the walk-in silence; 2.2.5 and 2.2.6 were released together as 2.2.6. Which of the two fixes (group slot, late zone) mattered in his test is not separated.
 - Reproduce: walk from the Garbage into the Rostok Bar (or leave and re-enter its zone area), wait one story period (25-120 s idle) near a table.
+
+## 2.3.0 songs, listeners, pacing, walking talk (2026-12-08)
+
+Expand's requests: stories only when someone can react (songs always), songs never heard, squads talk while walking (never in combat, running or alone; MCM), MCM for story and music frequency. Design approved by Expand on 2026-12-08 with the defaults below.
+
+- Songs (finding, log-verified that the deadline fired while the director had the instrument action; that the transition needs more than 10 s is inference): music starts only from the animation callback `{f = sr_camp.start_guitar}` after weapon strap, pose change and the "into" clip. 2.1.2 added a 10 s deadline; vanilla has none. Fixed constant now 45 s; the timeout line logs the director's state_mgr target and animation.
+- Walkers: 2.1.2 passed `true` to the instrument predicates in `xr_walker`, so patrolling NPCs got the instrument role and their move manager overrode the animation (inference). Back to vanilla: walkers are listeners only.
+- Extended music (verified in code): the winning `xr_meet` (Modular Tweaks) plays hello/bye through `xr_sound`; a stock theme holds the slot, an extended track doesn't, and 2.2.x stopped the track when another line played. Removed; combat and dialog still stop it through the storyteller check.
+- Listener rule (fixed): a story is chosen and started only if another eligible camp member can voice at least one reaction line of that story (`sound_manager.can_react`). If listeners leave mid-story the teller finishes. Songs need nobody.
+- Pacing (MCM): after every event a pause of `pause_min`..`pause_max` s (25/120); next event is a song with `music_share` % (35), else a story; if the chosen kind has no director the other kind plays, except at 0 % / 100 %. The old transition table (story then music 80 % without pause, story state held 30-120 s) is gone; an event ends with its sequence.
+- Walking talk (`campfire_expanded_walk_talk.script`, MCM on/off + pause per squad 180 s): every 5 s (fixed) the online-NPC list is searched for 2+ members of one squad walking within 40 m of the player; a teller who can tell `test_story` and a listener within 15 m who can laugh. One talk at a time; cancelled when the teller fights, runs, is alerted, wounded, in a dialog or joins a camp. Expand approved this scan on 2026-12-08. Companions are included.
+- Settings: `campfire_expanded_settings.script` holds the defaults table (MCM `def` reads it) and converts values once (on load and Apply).
+- Seat restart (2.2.6 adoption) clears `approved_actions` so vanilla `start()` doesn't duplicate it.
+- Tests (runner `zzz_claude_autotest_campfire`): `mcm_page`, `camp_rules`, `walk_rules` (fixtures, any save); `cordon_music`, `cordon_story`, `cordon_walk` (save `test_cordon`, from Expand). Natural song start and walking jokes need the world scenarios; listening by ear stays with Expand.
 
 ## Publication provenance
 
