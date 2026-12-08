@@ -6,6 +6,7 @@ defaults = {
 	pause_min = 25,       -- seconds between camp events, lower bound
 	pause_max = 120,      -- seconds between camp events, upper bound
 	music_share = 35,     -- % of camp events that are music (0 = stories only, 100 = music only)
+	fight_pause = 30,     -- seconds after a fight before an NPC leads a story, joke or song (0 = no pause)
 	walk_talk = true,     -- squads tell jokes while walking
 	walk_pause = 180,     -- seconds before the same squad tells another walking joke
 	debug = false,        -- extra log lines
@@ -26,6 +27,7 @@ local function load_values()
 		pause_min_ms = pause_min,
 		pause_max_ms = math.max(pause_min, pause_max),
 		music_share = math.min(100, math.max(0, tonumber(read("music_share")) or defaults.music_share)),
+		fight_pause_ms = math.floor((tonumber(read("fight_pause")) or defaults.fight_pause) * 1000),
 		walk_talk = read("walk_talk") == true,
 		walk_pause_ms = math.floor((tonumber(read("walk_pause")) or defaults.walk_pause) * 1000),
 		debug = read("debug") == true,

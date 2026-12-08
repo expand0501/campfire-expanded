@@ -1,0 +1,39 @@
+-- Campfire Expanded for GAMMA by Expand
+-- Pause after a fight (MCM): an NPC who fought waits before leading a story, a joke or a song. A fight = the NPC has a
+-- best_enemy. Times come from the on_enemy_eval callback (no polling) and are not saved: a loaded game starts clean.
+
+local stamp_interval = 500   -- ms; the callback fires very often in a firefight
+
+local last_fight = {}        -- npc id -> time_global() when he was last seen fighting
+
+-- Has this NPC been out of a fight long enough?
+function rested(npc_id)
+	if not npc_id then return false end
+	local now = time_global()
+	local st = db.storage[npc_id]
+	local npc = st and st.object
+	if npc and npc:alive() and npc:best_enemy() then
+		last_fight[npc_id] = now
+		return false
+	end
+	local fought = last_fight[npc_id]
+	return not fought or now - fought >= campfire_expanded_settings.get().fight_pause_ms
+end
+
+local function on_enemy_eval(npc)
+	if not npc then return end
+	local npc_id = npc:id()
+	local now = time_global()
+	local fought = last_fight[npc_id]
+	if fought and now - fought < stamp_interval then return end
+	if npc:best_enemy() then last_fight[npc_id] = now end
+end
+
+local function reset()
+	last_fight = {}
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_enemy_eval", on_enemy_eval)
+	RegisterScriptCallback("actor_on_net_destroy", reset)
+end

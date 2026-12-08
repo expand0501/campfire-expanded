@@ -56,7 +56,7 @@ local function find_talk(now)
 			for k = 0, count - 1 do
 				local teller = members[(first + k - 1) % count + 1]
 				local teller_id = teller:id()
-				if sound_manager.can_tell_story(teller_id, talk_story) then
+				if campfire_expanded_fight.rested(teller_id) and sound_manager.can_tell_story(teller_id, talk_story) then
 					local position = teller:position()
 					local roster = {[teller_id] = {}}
 					local listeners = 0

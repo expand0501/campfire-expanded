@@ -45,6 +45,12 @@ Expand's requests: stories only when someone can react (songs always), songs nev
   - MCM wrote the new page's defaults into `axr_options.ltx` (normal MCM behavior, values = defaults); nothing else changed.
   - Still for Expand: hearing a song and a walking joke in game, the MCM page in English and Russian.
 
+## 2.4.0 pause after a fight (2026-12-09)
+
+- Rule: an NPC who fought (had a `best_enemy`) waits `fight_pause` s (MCM, 30; 0 = off) before leading a camp story, a song or a walking joke. Listeners and idle camp lines are not held back; with walking jokes off only the camp part applies.
+- `campfire_expanded_fight.script`: fight times from `on_enemy_eval` (no polling), per NPC, not saved. A camp with a resting member and no other leader retries every 5 s (fixed) instead of starting a new full pause.
+- Not tested in game yet.
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.

@@ -32,6 +32,15 @@
 	<string id="ui_mcm_campfire_expanded_music_share_desc">
 		<text>¬еро€тность, что следующим событием лагер€ будет песн€ на гитаре или губной гармошке, а не истори€. 0 = только истории, 100 = только музыка. ≈сли в лагере никто не может выполнить выбранное, звучит другое.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_fight_title">
+		<text>ѕосле бо€</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_fight_pause">
+		<text>ѕауза после бо€ (с)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_fight_pause_desc">
+		<text>—колько секунд после бо€ NPC ждЄт, прежде чем рассказать историю или анекдот либо сыграть песню. “е, кто не участвовал в бою, могут делать это сразу. 0 = без паузы.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_walk_title">
 		<text>ќтр€ды в пути</text>
 	</string>

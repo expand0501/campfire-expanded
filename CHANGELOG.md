@@ -1,5 +1,9 @@
 # Campfire Expanded changelog
 
+## 2.4.0
+
+- An NPC who was in a fight now waits before telling a story, telling a walking joke or playing a song. New MCM setting "Pause after a fight": 30 s by default, 0 turns it off. Other NPCs who did not fight are not held back.
+
 ## 2.3.0
 
 - Fix camp songs never starting: the camp gave up after 10 s, before the musician had put his weapon away and picked up the instrument. It now waits up to 45 s.

@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.3.0
+-- Campfire Expanded for GAMMA v2.4.0
 -- Camp manager: after a pause (MCM) a camp picks its next event, a story or a song, and the NPC who leads it
 -- (the director). Based on the vanilla sr_camp.script; binder: bind_camp.script, seats: xr_animpoint,
 -- xr_campfire_point, xr_walker.
@@ -8,6 +8,7 @@
 -- timed out with the director still in the instrument action).
 local instrument_start_timeout = 45000
 local story_start_delay = 5000
+local rest_retry = 5000   -- ms before the next try when someone is still resting after a fight
 local start_timeouts = {story = story_start_delay, guitar = instrument_start_timeout, harmonica = instrument_start_timeout}
 
 local npc_role = {noone=0, listener=1, director=2}
@@ -211,12 +212,15 @@ end
 function CCampManager:collect_directors()
 	local candidates = {story = {}, guitar = {}, harmonica = {}}
 	local speakers = self:eligible_members()
+	local resting = false
 	for i = 1, #speakers do
 		local npc_id = speakers[i]
 		local member = self.npc[npc_id]
 		local st = db.storage[npc_id]
 		local scheme = st and st.active_scheme and st[st.active_scheme]
-		if scheme then
+		local rested = campfire_expanded_fight.rested(npc_id)
+		if not rested then resting = true end
+		if scheme and rested then
 			if member.story == npc_role.director and #sequences_for("story") > 0 and choose_story(npc_id, speakers) then
 				candidates.story[#candidates.story + 1] = npc_id
 			end
@@ -233,7 +237,7 @@ function CCampManager:collect_directors()
 			end
 		end
 	end
-	return candidates
+	return candidates, resting
 end
 
 -- Music share (MCM): the chance that the event is a song. When the chosen kind has nobody to lead it, the other kind
@@ -241,7 +245,7 @@ end
 function CCampManager:start_next_event()
 	local settings = campfire_expanded_settings.get()
 	local share = settings.music_share
-	local candidates = self:collect_directors()
+	local candidates, resting = self:collect_directors()
 	local music = {}
 	for _, state in ipairs(music_states) do
 		if #candidates[state] > 0 then music[#music + 1] = state end
@@ -255,7 +259,12 @@ function CCampManager:start_next_event()
 		state = story or song
 	end
 	if not state then
-		self:enter_idle()
+		-- A full pause on top of the rest after a fight would keep the camp silent far too long.
+		if resting then
+			self.active_state_time = time_global() + rest_retry
+		else
+			self:enter_idle()
+		end
 		return
 	end
 	self:start_event(state, candidates[state])
@@ -279,7 +288,8 @@ end
 function CCampManager:set_story()
 	if self.active_state ~= "story" then return end
 	local director = self.director
-	local sequence = sound_manager.eligible_speaker(director) and choose_story(director, self:eligible_members())
+	local sequence = sound_manager.eligible_speaker(director) and campfire_expanded_fight.rested(director) and
+		choose_story(director, self:eligible_members())
 	self.sound_manager:set_storyteller(director)
 	if not sequence or not self.sound_manager:set_story(sequence) then
 		campfire_expanded_settings.log("Camp %s drops its story: no teller, listener or free voice slot", self.id)
@@ -436,7 +446,7 @@ local function start_instrument(npc, state)
 	local st = db.storage[npc_id]
 	local camp = get_camp(st and st.registred_camp)
 	if not camp or camp.active_state ~= state or camp.director ~= npc_id or camp.sequence_started or
-		not sound_manager.eligible_speaker(npc_id) then return end
+		not sound_manager.eligible_speaker(npc_id) or not campfire_expanded_fight.rested(npc_id) then return end
 
 	local sequence = sound_manager.can_play_theme(npc_id, instrument_themes[state]) and choose_song(npc_id, state)
 	camp.sound_manager:set_storyteller(npc_id)

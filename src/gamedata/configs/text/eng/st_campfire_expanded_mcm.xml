@@ -32,6 +32,15 @@
 	<string id="ui_mcm_campfire_expanded_music_share_desc">
 		<text>Chance that a camp's next event is a guitar or harmonica song instead of a story. 0 = stories only, 100 = music only. If nobody at the camp can do the chosen kind, the other kind plays.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_fight_title">
+		<text>After a fight</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_fight_pause">
+		<text>Pause after a fight (s)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_fight_pause_desc">
+		<text>Seconds an NPC waits after fighting before telling a story or joke or playing a song. Others who did not fight can still do so. 0 = no pause.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_walk_title">
 		<text>Walking squads</text>
 	</string>
