@@ -1,5 +1,10 @@
 # Campfire Expanded changelog
 
+## 2.4.1
+
+- Mercs no longer speak Russian. The mod's 12 Merc joke and intro recordings are removed, so GAMMA's English ones play.
+- Mercs no longer tell or react to the long camp stories: their lines exist only in Russian. Jokes, laughter and songs stay.
+
 ## 2.4.0
 
 - An NPC who was in a fight now waits before telling a story, telling a walking joke or playing a song. New MCM setting "Pause after a fight": 30 s by default, 0 turns it off. Other NPCs who did not fight are not held back.

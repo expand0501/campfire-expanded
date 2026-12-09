@@ -126,9 +126,17 @@ function sound_manager:cancel_story()
 	self.next_phrase_attempt = nil
 end
 
+-- The strange_story_* teller and reaction lines are one shared Russian recording set; Mercs speak English only.
+local function russian_only_for(npc_id, name)
+	if not name:find("strange_story_", 1, true) then return false end
+	local st = db.storage[npc_id]
+	local npc = st and st.object or level.object_by_id(npc_id)
+	return npc ~= nil and character_community(npc) == "killer"
+end
+
 function can_play_theme(npc_id, name)
 	local theme = name and sound_theme.theme[name]
-	if not theme then return false end
+	if not theme or russian_only_for(npc_id, name) then return false end
 	if theme.class_id == "npc_sound" then
 		return theme.npc and theme.npc[npc_id] ~= nil
 	end

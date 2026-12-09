@@ -51,6 +51,11 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 - `campfire_expanded_fight.script`: fight times from `on_enemy_eval` (no polling), per NPC, not saved. A camp with a resting member and no other leader retries every 5 s (fixed) instead of starting a new full pause.
 - Not tested in game yet.
 
+## Mercs speak English only (2.4.1)
+
+- Fixed rule: `killer` community NPCs get no `strange_story_*` theme (teller or reaction): one shared Russian recording set, no English version installed (checked in profile `v39 - Dirt and Patches`). Check is in `sound_manager.can_play_theme`.
+- The mod ships no `killer_*` audio (Expand's OK to delete the 12 files, 2026-12-09); Merc jokes and intros come from the install. Not tested in game.
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.

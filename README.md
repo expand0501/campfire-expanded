@@ -10,7 +10,7 @@ Campfire Expanded adds NPC jokes and reactions, fixes camp membership and instru
 2. Enable Campfire Expanded and give it higher priority than GAMMA's No harmonica scripts. The mod enables harmonica playback.
 3. Choose Replace in MO2 when upgrading from an older Campfire Expanded installation. Disable the separate Additional Music mod if you select the bundled option.
 
-Campfire Expanded includes 12 Merc joke and intro recordings that overlap with G.A.M.M.A. Better Mercs Voices. To keep GAMMA's recordings, place **G.A.M.M.A. Better Mercs Voices** above Campfire Expanded in MO2 priority and keep Campfire Expanded above **G.A.M.M.A. No harmonica**.
+Mercs speak English only: they use GAMMA's Merc jokes and intros, and take no part in the long camp stories, which exist only in Russian. Keep Campfire Expanded above **G.A.M.M.A. No harmonica** in MO2 priority.
 
 Expand tested version 2.2.6 in game. Version 2.2.3 was verified in Quark with a custom GAMMA test profile. The standard G.A.M.M.A profile and audible playback of the optional recordings are still pending. For bug reports, include the mod version, MO2 profile, location, and relevant game log excerpt.
 
@@ -22,7 +22,7 @@ Campfire Expanded добавляет анекдоты и реакции NPC, и�
 2. Включите мод и задайте ему более высокий приоритет, чем у G.A.M.M.A. No harmonica. Campfire Expanded возвращает игру на губной гармонике.
 3. При обновлении выберите «Заменить» в MO2. Если выбрали музыку в установщике, отключите отдельный мод Additional Music.
 
-В Campfire Expanded есть 12 записей анекдотов и вступлений наёмников, которые заменяют записи из G.A.M.M.A. Better Mercs Voices. Чтобы сохранить записи GAMMA, задайте **G.A.M.M.A. Better Mercs Voices** более высокий приоритет, чем у Campfire Expanded. У Campfire Expanded должен остаться более высокий приоритет, чем у **G.A.M.M.A. No harmonica**.
+Наёмники говорят только по-английски: их анекдоты и вступления берутся из GAMMA, а в длинных лагерных историях, записанных только по-русски, они не участвуют. В приоритете MO2 держите Campfire Expanded выше **G.A.M.M.A. No harmonica**.
 
 Expand проверил версию 2.2.6 в игре. Версия 2.2.3 проверена на Quark в тестовом профиле GAMMA. Проверка в стандартном профиле G.A.M.M.A и прослушивание дополнительных записей ещё впереди. При сообщении об ошибке укажите версию мода, профиль MO2, место и соответствующий фрагмент лога игры.
 
