@@ -60,7 +60,7 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 
 - The original recordings mix Russian and Ukrainian: 176 files are byte-identical to the `human_ukr` sets of AnomalyVoiceMixer / RU_UA Voice Profiles. They live in `human\<voice>\talk\campfire_expanded_ua\` (themes `campfire_expanded_joke_ua`, `campfire_expanded_intro_joke_ua`).
 - Rules (`campfire_expanded_language.script`; MCM `lang_ru`, `lang_ua` on, `ua_share` 50, `ua_per_faction` off, five faction shares): one language per NPC (`(id * 61) % 100 < share`). A voice set needs Ukrainian jokes and intros, else Russian (so `ecolog_3` is Russian only; its 5 Ukrainian intros are unused). Russian off: no long stories, and NPCs without Ukrainian tell nothing. NPCs given a `human_ukr` voice by a voice mod follow the Ukrainian switch. Mercs stay English.
-- Untested in game.
+- Expand tested 2.5.0 in game (2026-12-12); released as v2.5.0.
 
 ## Publication provenance
 
