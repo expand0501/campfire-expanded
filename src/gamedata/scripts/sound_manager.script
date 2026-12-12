@@ -56,7 +56,7 @@ end
 local music_directory = "characters_voice\\human\\music\\campfire_expanded\\"
 local music_packs = {
 	play_guitar = {prefix = "guitar_", first = 124, count = 441},
-	play_harmonica = {prefix = "harmonica_", first = 19, count = 36},
+	play_harmonica = {prefix = "harmonica_", first = 19, count = 20},
 }
 
 function sound_manager:play_extended_music(npc_id, theme)

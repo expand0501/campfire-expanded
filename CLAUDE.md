@@ -62,6 +62,10 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 - Rules (`campfire_expanded_language.script`; MCM `lang_ru`, `lang_ua` on, `ua_share` 50, `ua_per_faction` off, five faction shares): one language per NPC (`(id * 61) % 100 < share`). A voice set needs Ukrainian jokes and intros, else Russian (so `ecolog_3` is Russian only; its 5 Ukrainian intros are unused). Russian off: no long stories, and NPCs without Ukrainian tell nothing. NPCs given a `human_ukr` voice by a voice mod follow the Ukrainian switch. Mercs stay English.
 - Expand tested 2.5.0 in game (2026-12-12); released as v2.5.0.
 
+## Accordion tracks (2.5.1)
+
+- A user reported accordion music on the harmonica. Expand listened and named the old `harmonica_37`-`50`, `52`, `53`; they are removed, `51`/`54` became `37`/`38` (pool 19-38, `count = 20`; the selector needs no gaps).
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.

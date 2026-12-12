@@ -1,6 +1,6 @@
 # Additional Music track sources
 
-The combined Additional Music v2 package supplied the recordings and per-file provenance. This package preserves the track numbers and audio bytes in gamedata/sounds/characters_voice/human/music/campfire_expanded/.
+The combined Additional Music v2 package supplied the recordings and per-file provenance. This package preserves the audio bytes (accordion tracks left out, later harmonica numbers closed up) in gamedata/sounds/characters_voice/human/music/campfire_expanded/.
 
 | File | Source archive | Original filename | SHA-256 |
 |---|---|---|---|
@@ -463,21 +463,5 @@ The combined Additional Music v2 package supplied the recordings and per-file pr
 | harmonica_34.ogg | Sam's Harmonica Tracks - Mono +Slightly Lower DB.zip | harmonica_17.ogg | 10de3f4108a3a9b1809f6eef7f1efe071ebd2a536e2c4c44df93580639804528 |
 | harmonica_35.ogg | Sam's Harmonica Tracks - Mono +Slightly Lower DB.zip | harmonica_18.ogg | 3f0c4d5147fd1575dc16167315930688b408550f8432237bcc097a4268e689bf |
 | harmonica_36.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_19.ogg | 6e34fb7bc6e667f8eed5ab95787cbf161cef3bbdca8b3b5e6214a8cd740f6d2b |
-| harmonica_37.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_20.ogg | d242992a423dea457430794784ad3c34fbe3dd2c889b07ab0619b2ae3506be6e |
-| harmonica_38.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_21.ogg | bf6a96b124eb0df804883eac4ca76d76e736ad959cb101cfd50f090fb98055e7 |
-| harmonica_39.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_22.ogg | 78a9dab1717a1d59f83b886bdf7113fb40db6971c55466947617c290ea1839b6 |
-| harmonica_40.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_23.ogg | e6d4d8c79f208e941240fcc1ac345b198cd64822165e35e87392d8727aa1b50a |
-| harmonica_41.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_24.ogg | 3d4d99c8f6294eefb59f55997da5f9a54ddd6250396520402e5a5a5a5bde52f5 |
-| harmonica_42.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_25.ogg | 49b62f5e781b0a1d15ca8153e2cbb6ce5d6587b71b16ac56ba27958fb1bd66fc |
-| harmonica_43.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_26.ogg | 074b52735bf629fa5fc3fd8bc913622b8b627d004de48c39df298f1cebd3236f |
-| harmonica_44.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_27.ogg | 67cbd295cba9a4b562548763ce916f9b61d0e56c01b91ef4e745a51f836f9b6e |
-| harmonica_45.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_28.ogg | cbacbc7dec738ee92dfe1131de67dbaba3b26fa7a1d323086e0b80ace34bc787 |
-| harmonica_46.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_29.ogg | a8c024847be3b1e5588f3cc6043906a1babc254a7405afe875d4c32b8ac4951c |
-| harmonica_47.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_30.ogg | baf217f0cdbd8d20f62af4233cc95598b3b723edec8d2edc0ab3e6cecd3a3771 |
-| harmonica_48.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_31.ogg | 0326d47091a63b13771e817bcdaeb3e7ac9ab17a81e78a21f2c1abdf7b4c97b5 |
-| harmonica_49.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_32.ogg | 1fe3756c712ad1117a3eff35832c53b111822892f9687fb845244fa2e88bdc84 |
-| harmonica_50.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_33.ogg | 6656578747357ed83efd5d72c9f58d77cd5d487008c3fa7c1457584678a07810 |
-| harmonica_51.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_34.ogg | a57c59b48862c0fb0776ce2616bdd70f7491b88c4650d446f4c1677aa887caf9 |
-| harmonica_52.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_35.ogg | c87c3f83165530ce0e420ae7570a59b4b7dca6d9ca7227b26834359e465fc601 |
-| harmonica_53.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_36.ogg | a342fa9bc49076fda756901a20e3632e0b65b0bcbbc4d811aed223d49ce4b641 |
-| harmonica_54.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_37.ogg | 192ef5323694e605e59221453f682834fe9089f840883824be80c4fb47feda3c |
+| harmonica_37.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_34.ogg | a57c59b48862c0fb0776ce2616bdd70f7491b88c4650d446f4c1677aa887caf9 |
+| harmonica_38.ogg | Drunks_Extreme_Instrument_Galore_v3.zip | harmonica_37.ogg | 192ef5323694e605e59221453f682834fe9089f840883824be80c4fb47feda3c |

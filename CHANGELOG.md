@@ -1,5 +1,10 @@
 # Campfire Expanded changelog
 
+## 2.5.1
+
+- Removed 16 accordion tracks from the Additional Music harmonica pool; harmonica players now have 20 added recordings instead of 36.
+- Upgrading: use MO2's Replace, or the old accordion files stay on disk.
+
 ## 2.5.0
 
 - New MCM section "Voice language": Russian lines and Ukrainian lines can each be switched off.

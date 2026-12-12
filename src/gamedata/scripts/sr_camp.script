@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.5.0
+-- Campfire Expanded for GAMMA v2.5.1
 -- Camp manager: after a pause (MCM) a camp picks its next event, a story or a song, and the NPC who leads it
 -- (the director). Based on the vanilla sr_camp.script; binder: bind_camp.script, seats: xr_animpoint,
 -- xr_campfire_point, xr_walker.
