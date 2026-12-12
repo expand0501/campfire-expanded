@@ -9,8 +9,20 @@ defaults = {
 	fight_pause = 30,     -- seconds after a fight before an NPC leads a story, joke or song (0 = no pause)
 	walk_talk = true,     -- squads tell jokes while walking
 	walk_pause = 180,     -- seconds before the same squad tells another walking joke
+	lang_ru = true,       -- jokes, intros and long stories in Russian
+	lang_ua = true,       -- jokes and intros in Ukrainian
+	ua_share = 50,        -- % of NPCs who joke in Ukrainian when both languages are on
+	ua_per_faction = false, -- use the faction shares below instead of ua_share
+	ua_share_stalker = 50,
+	ua_share_bandit = 50,
+	ua_share_army = 50,
+	ua_share_freedom = 50,
+	ua_share_csky = 50,
 	debug = false,        -- extra log lines
 }
+
+-- Communities whose voice sets have Ukrainian jokes; also the MCM sliders.
+share_factions = {"stalker", "bandit", "army", "freedom", "csky"}
 
 local values
 
@@ -20,18 +32,30 @@ local function read(key)
 	return v
 end
 
+local function percent(key)
+	return math.min(100, math.max(0, tonumber(read(key)) or defaults[key]))
+end
+
 local function load_values()
 	local pause_min = math.floor((tonumber(read("pause_min")) or defaults.pause_min) * 1000)
 	local pause_max = math.floor((tonumber(read("pause_max")) or defaults.pause_max) * 1000)
 	values = {
 		pause_min_ms = pause_min,
 		pause_max_ms = math.max(pause_min, pause_max),
-		music_share = math.min(100, math.max(0, tonumber(read("music_share")) or defaults.music_share)),
+		music_share = percent("music_share"),
+		lang_ru = read("lang_ru") == true,
+		lang_ua = read("lang_ua") == true,
+		ua_share = percent("ua_share"),
+		ua_per_faction = read("ua_per_faction") == true,
+		ua_share_by_faction = {},
 		fight_pause_ms = math.floor((tonumber(read("fight_pause")) or defaults.fight_pause) * 1000),
 		walk_talk = read("walk_talk") == true,
 		walk_pause_ms = math.floor((tonumber(read("walk_pause")) or defaults.walk_pause) * 1000),
 		debug = read("debug") == true,
 	}
+	for _, faction in ipairs(share_factions) do
+		values.ua_share_by_faction[faction] = percent("ua_share_" .. faction)
+	end
 end
 
 function get()

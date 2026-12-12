@@ -56,6 +56,12 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 - Fixed rule: `killer` community NPCs get no `strange_story_*` theme (teller or reaction): one shared Russian recording set, no English version installed (checked in profile `v39 - Dirt and Patches`). Check is in `sound_manager.can_play_theme`.
 - The mod ships no `killer_*` audio (Expand's OK to delete the 12 files, 2026-12-09); Merc jokes and intros come from the install. Expand tested 2.4.1 in game (2026-12-09).
 
+## 2.5.0 voice language (2026-12-12)
+
+- The original recordings mix Russian and Ukrainian: 176 files are byte-identical to the `human_ukr` sets of AnomalyVoiceMixer / RU_UA Voice Profiles. They live in `human\<voice>\talk\campfire_expanded_ua\` (themes `campfire_expanded_joke_ua`, `campfire_expanded_intro_joke_ua`).
+- Rules (`campfire_expanded_language.script`; MCM `lang_ru`, `lang_ua` on, `ua_share` 50, `ua_per_faction` off, five faction shares): one language per NPC (`(id * 61) % 100 < share`). A voice set needs Ukrainian jokes and intros, else Russian (so `ecolog_3` is Russian only; its 5 Ukrainian intros are unused). Russian off: no long stories, and NPCs without Ukrainian tell nothing. NPCs given a `human_ukr` voice by a voice mod follow the Ukrainian switch. Mercs stay English.
+- Untested in game.
+
 ## Publication provenance
 
 Expand confirmed that the original Campfire Expanded author gave him permission to modify the freeware mod and post the modified version publicly. The original package did not carry a license file. Preserve upstream attribution and avoid assigning a new license to upstream material. Expand confirmed that the permission also covers the 477 recordings bundled in the Additional Music option.

@@ -10,6 +10,8 @@ Campfire Expanded adds NPC jokes and reactions, fixes camp membership and instru
 2. Enable Campfire Expanded and give it higher priority than GAMMA's No harmonica scripts. The mod enables harmonica playback.
 3. Choose Replace in MO2 when upgrading from an older Campfire Expanded installation. Disable the separate Additional Music mod if you select the bundled option.
 
+Camp jokes and intros come in Russian and Ukrainian. MCM, section Voice language: each can be switched off, and a slider sets how many NPCs joke in Ukrainian (50 % by default), for everyone or per faction. The long camp stories exist only in Russian. When upgrading from 2.4.1 or older, choose Replace in MO2.
+
 Mercs speak English only: they use GAMMA's Merc jokes and intros, and take no part in the long camp stories, which exist only in Russian. Keep Campfire Expanded above **G.A.M.M.A. No harmonica** in MO2 priority.
 
 Expand tested version 2.4.1 in game. Version 2.2.3 was verified in Quark with a custom GAMMA test profile. The standard G.A.M.M.A profile and audible playback of the optional recordings are still pending. For bug reports, include the mod version, MO2 profile, location, and relevant game log excerpt.
@@ -21,6 +23,8 @@ Campfire Expanded добавляет анекдоты и реакции NPC, и�
 1. Установите [архив релиза](https://github.com/expand0501/campfire-expanded/releases/latest) через Mod Organizer 2. Опция Additional Music добавляет 441 гитарную запись и 36 записей для губной гармоники. По умолчанию флажок снят.
 2. Включите мод и задайте ему более высокий приоритет, чем у G.A.M.M.A. No harmonica. Campfire Expanded возвращает игру на губной гармонике.
 3. При обновлении выберите «Заменить» в MO2. Если выбрали музыку в установщике, отключите отдельный мод Additional Music.
+
+Анекдоты и вступления у костра есть на русском и украинском. В MCM, раздел «Язык озвучки», каждый язык можно выключить, а ползунком задать, сколько NPC шутят на украинском (по умолчанию 50 %), для всех или для каждой группировки. Длинные лагерные истории есть только на русском. При обновлении с 2.4.1 и старее выберите «Заменить» в MO2.
 
 Наёмники говорят только по-английски: их анекдоты и вступления берутся из GAMMA, а в длинных лагерных историях, записанных только по-русски, они не участвуют. В приоритете MO2 держите Campfire Expanded выше **G.A.M.M.A. No harmonica**.
 

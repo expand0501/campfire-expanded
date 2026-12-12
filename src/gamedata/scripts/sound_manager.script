@@ -135,6 +135,7 @@ local function russian_only_for(npc_id, name)
 end
 
 function can_play_theme(npc_id, name)
+	name = name and campfire_expanded_language.theme_for(npc_id, name)
 	local theme = name and sound_theme.theme[name]
 	if not theme or russian_only_for(npc_id, name) then return false end
 	if theme.class_id == "npc_sound" then
@@ -150,6 +151,12 @@ local function group_slot_busy(name)
 	return theme ~= nil and theme.class_id == "npc_sound" and theme.group_snd == true and theme.can_play_group_sound == false
 end
 
+-- Teller lines may play from the Ukrainian copy of a theme, which has its own group slot.
+local function teller_slot_busy(npc_id, name)
+	if npc_id then name = campfire_expanded_language.theme_for(npc_id, name) end
+	return group_slot_busy(name)
+end
+
 -- reaction_all lines use the per-listener copy of the theme (no group slot) when one exists.
 local function reaction_theme(phrase)
 	if phrase.who == "reaction_all" then
@@ -161,6 +168,8 @@ end
 
 function sound_manager:play_phrase(npc_id, theme)
 	if theme == "nil" then return true end
+	theme = campfire_expanded_language.theme_for(npc_id, theme)
+	if not theme then return false end
 	if xr_sound.sound_table[npc_id] or not can_play_theme(npc_id, theme) then return false end
 	if self:play_extended_music(npc_id, theme) then return true end
 	xr_sound.set_sound_play(npc_id, theme)
@@ -211,7 +220,7 @@ function sound_manager:update()
 		if not self:play_phrase(npc_id, phrase.theme) then
 			self.next_phrase_attempt = now + 250
 			self.busy_since = self.busy_since or now
-			local limit = group_slot_busy(phrase.theme) and group_blocked_retry_ms or blocked_retry_ms
+			local limit = teller_slot_busy(npc_id, phrase.theme) and group_blocked_retry_ms or blocked_retry_ms
 			if now - self.busy_since >= limit then
 				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s after %d s (%s)", self.story.id,
 					phrase.theme, npc_id, limit / 1000, limit == group_blocked_retry_ms and "slot busy" or "rejected")
@@ -325,7 +334,7 @@ function sound_manager:set_story(story_id)
 	if not definition then return false end
 	for index = 0, definition.count - 1 do
 		local phrase = definition.lines[index]
-		if phrase.who == "teller" and group_slot_busy(phrase.theme) then return false end
+		if phrase.who == "teller" and teller_slot_busy(self.storyteller, phrase.theme) then return false end
 	end
 	self.story = CStory(story_id, definition)
 	return true

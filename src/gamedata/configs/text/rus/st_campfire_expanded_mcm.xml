@@ -56,6 +56,63 @@
 	<string id="ui_mcm_campfire_expanded_walk_pause_desc">
 		<text>Сколько отряд ждёт после анекдота в пути, прежде чем рассказать следующий. Меньше = больше разговоров.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_lang_title">
+		<text>Язык озвучки</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ru">
+		<text>Реплики на русском</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ru_desc">
+		<text>Анекдоты, вступления и длинные лагерные истории на русском. Длинные истории есть только на русском. Если выключены оба языка, в лагерях ничего не рассказывают; песни играют. Наёмники всегда говорят по-английски.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ua">
+		<text>Реплики на украинском</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ua_desc">
+		<text>Анекдоты и вступления на украинском. Они есть у одиночек, бандитов, армии, «Свободы» и «Чистого неба», но не для всех голосов; остальные говорят по-русски или молчат, если русский выключен.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share">
+		<text>Доля украинского (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_desc">
+		<text>Если включены оба языка: доля NPC, рассказывающих анекдоты на украинском; остальные рассказывают на русском. У каждого NPC всегда один язык. 0 = все на русском, 100 = все, кто может, на украинском.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_per_faction">
+		<text>Своя доля для каждой группировки</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_per_faction_desc">
+		<text>Использовать ползунки группировок ниже вместо общей доли. Для остальных группировок действует общая доля.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_stalker">
+		<text>Доля украинского: одиночки (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_stalker_desc">
+		<text>Доля NPC (одиночки), рассказывающих анекдоты на украинском. Действует, только если включены своя доля для группировок и оба языка.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_bandit">
+		<text>Доля украинского: бандиты (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_bandit_desc">
+		<text>Доля NPC (бандиты), рассказывающих анекдоты на украинском. Действует, только если включены своя доля для группировок и оба языка.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_army">
+		<text>Доля украинского: армия (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_army_desc">
+		<text>Доля NPC (армия), рассказывающих анекдоты на украинском. Действует, только если включены своя доля для группировок и оба языка.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_freedom">
+		<text>Доля украинского: «Свобода» (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_freedom_desc">
+		<text>Доля NPC («Свобода»), рассказывающих анекдоты на украинском. Действует, только если включены своя доля для группировок и оба языка.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_csky">
+		<text>Доля украинского: «Чистое небо» (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_csky_desc">
+		<text>Доля NPC («Чистое небо»), рассказывающих анекдоты на украинском. Действует, только если включены своя доля для группировок и оба языка.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_debug_title">
 		<text>Отладка</text>
 	</string>

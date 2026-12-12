@@ -56,6 +56,63 @@
 	<string id="ui_mcm_campfire_expanded_walk_pause_desc">
 		<text>How long a squad waits after a walking joke before it tells another one. Lower = more talk.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_lang_title">
+		<text>Voice language</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ru">
+		<text>Russian lines</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ru_desc">
+		<text>Jokes, intros and the long camp stories in Russian. The long stories exist only in Russian. With both languages off, camps tell nothing; songs still play. Mercs always speak English.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ua">
+		<text>Ukrainian lines</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_lang_ua_desc">
+		<text>Jokes and intros in Ukrainian. Loners, Bandits, Army, Freedom and Clear Sky have them, some not for every voice; others stay Russian, or tell no jokes if Russian lines are off.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share">
+		<text>Ukrainian share (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_desc">
+		<text>With both languages on: share of NPCs who joke in Ukrainian; the rest joke in Russian. Each NPC keeps one language. 0 = all Russian, 100 = all who can speak Ukrainian.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_per_faction">
+		<text>Set share per faction</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_per_faction_desc">
+		<text>Use the faction sliders below instead of the common share. Other factions keep the common share.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_stalker">
+		<text>Ukrainian share: Loners (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_stalker_desc">
+		<text>Share of Loners who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_bandit">
+		<text>Ukrainian share: Bandits (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_bandit_desc">
+		<text>Share of Bandits who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_army">
+		<text>Ukrainian share: Army (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_army_desc">
+		<text>Share of Army who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_freedom">
+		<text>Ukrainian share: Freedom (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_freedom_desc">
+		<text>Share of Freedom who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_csky">
+		<text>Ukrainian share: Clear Sky (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_ua_share_csky_desc">
+		<text>Share of Clear Sky who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_debug_title">
 		<text>Debug</text>
 	</string>

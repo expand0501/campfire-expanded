@@ -1,5 +1,12 @@
 # Campfire Expanded changelog
 
+## 2.5.0
+
+- New MCM section "Voice language": Russian lines and Ukrainian lines can each be switched off.
+- With both on, a slider sets how many NPCs tell jokes in Ukrainian (50 % by default), for everyone or per faction (Loners, Bandits, Army, Freedom, Clear Sky). Each NPC keeps one language instead of switching from joke to joke.
+- The mod's 176 Ukrainian jokes and intros now have their own folders. Where they had replaced the game's Russian recordings, those play again.
+- Upgrading: use MO2's Replace, or the old Ukrainian files stay and play as Russian ones.
+
 ## 2.4.1
 
 - Mercs no longer speak Russian. The mod's 12 Merc joke and intro recordings are removed, so GAMMA's English ones play.

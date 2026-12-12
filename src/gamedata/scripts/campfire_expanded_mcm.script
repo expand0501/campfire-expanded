@@ -3,7 +3,7 @@
 
 function on_mcm_load()
 	local d = campfire_expanded_settings.defaults
-	return {
+	local menu = {
 		id = campfire_expanded_settings.MCM_ID, sh = true, gr = {
 			{ id = "title", type = "slide", link = "ui_options_slider_radio", text = "ui_mcm_campfire_expanded_title", size = {512, 50}, spacing = 20 },
 			{ id = "author", type = "desc", text = "ui_mcm_campfire_expanded_author", clr = {255, 160, 160, 160} },
@@ -20,8 +20,25 @@ function on_mcm_load()
 			{ id = "walk_talk", type = "check", val = 1, def = d.walk_talk },
 			{ id = "walk_pause", type = "track", val = 2, min = 60, max = 1800, step = 30, def = d.walk_pause, prec = 0 },
 
+			{ id = "lang_title", type = "title", text = "ui_mcm_campfire_expanded_lang_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "lang_ru", type = "check", val = 1, def = d.lang_ru },
+			{ id = "lang_ua", type = "check", val = 1, def = d.lang_ua },
+			{ id = "ua_share", type = "track", val = 2, min = 0, max = 100, step = 5, def = d.ua_share, prec = 0 },
+			{ id = "ua_per_faction", type = "check", val = 1, def = d.ua_per_faction },
+
 			{ id = "debug_title", type = "title", text = "ui_mcm_campfire_expanded_debug_title", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "debug", type = "check", val = 1, def = d.debug },
 		}
 	}
+
+	-- Faction sliders go after the "per faction" switch.
+	local at
+	for i, option in ipairs(menu.gr) do
+		if option.id == "ua_per_faction" then at = i end
+	end
+	for i, faction in ipairs(campfire_expanded_settings.share_factions) do
+		local id = "ua_share_" .. faction
+		table.insert(menu.gr, at + i, { id = id, type = "track", val = 2, min = 0, max = 100, step = 5, def = d[id], prec = 0 })
+	end
+	return menu
 end
