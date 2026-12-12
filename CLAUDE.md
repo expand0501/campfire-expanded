@@ -64,7 +64,7 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 
 ## Accordion tracks (2.5.1)
 
-- A user reported accordion music on the harmonica. Expand listened and named the old `harmonica_37`-`50`, `52`, `53`; they are removed, `51`/`54` became `37`/`38` (pool 19-38, `count = 20`; the selector needs no gaps).
+- A user reported accordion music on the harmonica. Expand listened and named the old `harmonica_37`-`50`, `52`, `53`; they are removed, `51`/`54` became `37`/`38` (pool 19-38, `count = 20`; the selector needs no gaps). Expand tested 2.5.1 in game; released as v2.5.1.
 
 ## Publication provenance
 
