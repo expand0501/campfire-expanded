@@ -14,7 +14,7 @@ Camp jokes and intros come in Russian and Ukrainian. MCM, section Voice language
 
 Mercs have their own MCM switches for English and Russian lines. English (default): they use GAMMA's Merc jokes and intros and take no part in the long camp stories, which exist only in Russian. Russian: they tell Russian jokes and join the long stories. With both on, about half of the Mercs speak each language. Keep Campfire Expanded above **G.A.M.M.A. No harmonica** in MO2 priority.
 
-Expand tested version 2.5.0 in game. Version 2.2.3 was verified in Quark with a custom GAMMA test profile. The standard G.A.M.M.A profile and audible playback of the optional recordings are still pending. For bug reports, include the mod version, MO2 profile, location, and relevant game log excerpt.
+Expand tested version 2.6.0 in game. Version 2.2.3 was verified in Quark with a custom GAMMA test profile. The standard G.A.M.M.A profile and audible playback of the optional recordings are still pending. For bug reports, include the mod version, MO2 profile, location, and relevant game log excerpt.
 
 ## Установка
 
@@ -28,7 +28,7 @@ Campfire Expanded добавляет анекдоты и реакции NPC, и�
 
 Для наёмников в MCM есть отдельные переключатели английских и русских реплик. Английский (по умолчанию): анекдоты и вступления берутся из GAMMA, в длинных лагерных историях, записанных только по-русски, наёмники не участвуют. Русский: они рассказывают анекдоты на русском и участвуют в длинных историях. Если включены оба, на каждом языке говорит около половины наёмников. В приоритете MO2 держите Campfire Expanded выше **G.A.M.M.A. No harmonica**.
 
-Expand проверил версию 2.5.0 в игре. Версия 2.2.3 проверена на Quark в тестовом профиле GAMMA. Проверка в стандартном профиле G.A.M.M.A и прослушивание дополнительных записей ещё впереди. При сообщении об ошибке укажите версию мода, профиль MO2, место и соответствующий фрагмент лога игры.
+Expand проверил версию 2.6.0 в игре. Версия 2.2.3 проверена на Quark в тестовом профиле GAMMA. Проверка в стандартном профиле G.A.M.M.A и прослушивание дополнительных записей ещё впереди. При сообщении об ошибке укажите версию мода, профиль MO2, место и соответствующий фрагмент лога игры.
 
 ## Credits
 

@@ -59,7 +59,7 @@ Expand's requests: stories only when someone can react (songs always), songs nev
   - Both: one language per Merc, `(id * 61) % 100 < 50` = Russian (fixed). Both off: no jokes or stories; songs and laughter stay.
 - The 12 recordings removed in 2.4.1 are back in `human\killer_1\talk\campfire_expanded_ru\`, shared by all Merc voices (`npc_prefix = false`), so they never override the English files.
 - Out of scope: combat shouts and greetings (other mods).
-- Open: in-game test; Expand to confirm by ear that the 12 recordings are Russian, not Ukrainian (not checked).
+- Expand tested 2.6.0 in game (2026-12-22); released as v2.6.0.
 
 ## 2.5.0 voice language (2026-12-12)
 
