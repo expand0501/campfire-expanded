@@ -1,5 +1,11 @@
 # Campfire Expanded changelog
 
+## 2.6.0
+
+- New MCM section "Merc voice language": English lines (on by default) and Russian lines (off by default). With both on, about half of the Mercs speak each language, and each Merc keeps one.
+- Russian-speaking Mercs use the mod's 12 Merc joke and intro recordings, back in their own folder, and tell and react to the long camp stories.
+- Fix the general "Russian lines" switch also silencing the Mercs' English jokes. Mercs now follow only their own switches.
+
 ## 2.5.1
 
 - Removed 16 accordion tracks from the Additional Music harmonica pool; harmonica players now have 20 added recordings instead of 36.

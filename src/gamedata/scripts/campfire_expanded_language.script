@@ -1,26 +1,41 @@
 -- Campfire Expanded for GAMMA by Expand
 -- Language of camp jokes, intros and long stories. Each NPC keeps one language, decided by the NPC id and the
 -- Ukrainian share, so their voice does not switch from joke to joke. Themes: mod_script_sound_zz_campfire_expanded.ltx.
+-- Mercs follow only their own English and Russian switches.
 
 local ua_themes = {joke = "campfire_expanded_joke_ua", intro_joke = "campfire_expanded_intro_joke_ua"}
+local merc_ru_themes = {joke = "campfire_expanded_joke_merc_ru", intro_joke = "campfire_expanded_intro_joke_merc_ru"}
+local merc_ru_share = 50 -- % of Mercs who speak Russian when both Merc languages are on
 
 local function registered(theme_name, npc_id)
 	local theme = sound_theme.theme[theme_name]
 	return theme ~= nil and theme.npc ~= nil and theme.npc[npc_id] ~= nil
 end
 
+-- The joke and intro themes are the installed (English) Merc recordings. Long stories exist only in Russian.
+local function merc_theme(cfg, npc_id, name, long_story)
+	local russian = cfg.merc_ru and (not cfg.merc_en or (npc_id * 61) % 100 < merc_ru_share)
+	if long_story then return russian and name or nil end
+	if russian then return merc_ru_themes[name] end
+	return cfg.merc_en and name or nil
+end
+
 -- The sound theme this NPC plays for a story line, or nil if its language is switched off.
 function theme_for(npc_id, name)
-	local cfg = campfire_expanded_settings.get()
-	-- The long camp stories exist only in Russian.
-	if name:find("strange_story_", 1, true) then return cfg.lang_ru and name or nil end
-
+	local long_story = name:find("strange_story_", 1, true) ~= nil
 	local ua_name = ua_themes[name]
-	if not ua_name then return name end
+	if not long_story and not ua_name then return name end
 
 	local st = db.storage[npc_id]
 	local npc = st and st.object or level.object_by_id(npc_id)
 	if not npc then return nil end
+
+	local cfg = campfire_expanded_settings.get()
+	local community = character_community(npc)
+	if community == "killer" then return merc_theme(cfg, npc_id, name, long_story) end
+
+	-- The long camp stories exist only in Russian.
+	if long_story then return cfg.lang_ru and name or nil end
 
 	-- A voice mod already gave this NPC a Ukrainian voice set.
 	local prefix = npc:sound_prefix()
@@ -29,7 +44,7 @@ function theme_for(npc_id, name)
 	-- Voice sets without both Ukrainian jokes and intros speak Russian only.
 	if cfg.lang_ua and registered(ua_themes.joke, npc_id) and registered(ua_themes.intro_joke, npc_id) then
 		if not cfg.lang_ru then return ua_name end
-		local share = cfg.ua_per_faction and cfg.ua_share_by_faction[character_community(npc)] or cfg.ua_share
+		local share = cfg.ua_per_faction and cfg.ua_share_by_faction[community] or cfg.ua_share
 		if (npc_id * 61) % 100 < share then return ua_name end
 	end
 	return cfg.lang_ru and name or nil

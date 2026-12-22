@@ -26,6 +26,10 @@ function on_mcm_load()
 			{ id = "ua_share", type = "track", val = 2, min = 0, max = 100, step = 5, def = d.ua_share, prec = 0 },
 			{ id = "ua_per_faction", type = "check", val = 1, def = d.ua_per_faction },
 
+			{ id = "merc_title", type = "title", text = "ui_mcm_campfire_expanded_merc_title", align = "l", clr = {255, 200, 200, 200} },
+			{ id = "merc_en", type = "check", val = 1, def = d.merc_en },
+			{ id = "merc_ru", type = "check", val = 1, def = d.merc_ru },
+
 			{ id = "debug_title", type = "title", text = "ui_mcm_campfire_expanded_debug_title", align = "l", clr = {255, 200, 200, 200} },
 			{ id = "debug", type = "check", val = 1, def = d.debug },
 		}

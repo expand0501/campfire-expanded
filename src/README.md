@@ -1,13 +1,13 @@
-﻿# Campfire Expanded for GAMMA v2.5.1
+﻿# Campfire Expanded for GAMMA v2.6.0
 
 Reliability update based on Campfire Expanded for GAMMA. Install in MO2 in place of the previous Campfire Expanded package. Additional Music v2 is unchecked by default. Select it in the installer to add 441 guitar and 20 harmonica recordings. Use MO2’s Replace action when upgrading or changing the option. Replace clears the retired animation and sound config overrides and any previously installed optional music files. Disable the separate Additional Music entry when upgrading. Track sources are installed with the music option. This build restores harmonica playback and takes priority over GAMMA's No harmonica scripts.
 
 
 Camps tell a story only when someone else at the camp can react to it; songs need no audience. Squads walking near you sometimes tell a joke on the way (never in combat, while running or for a lone NPC). After a fight, an NPC waits 30 seconds (MCM) before telling a story or joke or playing a song. Settings in MCM, page Campfire Expanded: pause between camp events, music share, pause after a fight, walking jokes on/off and pause per squad.
 
-Camp jokes and intros come in Russian and Ukrainian. MCM, section Voice language: each can be switched off, and a slider sets how many NPCs joke in Ukrainian (50 % by default), for everyone or per faction. The long camp stories exist only in Russian. When upgrading from 2.5.1 or older, choose Replace in MO2.
+Camp jokes and intros come in Russian and Ukrainian. MCM, section Voice language: each can be switched off, and a slider sets how many NPCs joke in Ukrainian (50 % by default), for everyone or per faction. The long camp stories exist only in Russian. When upgrading from 2.6.0 or older, choose Replace in MO2.
 
-Mercs speak English only: they use GAMMA's Merc jokes and intros, and take no part in the long camp stories, which exist only in Russian. Keep Campfire Expanded above **G.A.M.M.A. No harmonica** in MO2 priority.
+Mercs have their own MCM switches for English and Russian lines. English (default): they use GAMMA's Merc jokes and intros and take no part in the long camp stories, which exist only in Russian. Russian: they tell Russian jokes and join the long stories. With both on, about half of the Mercs speak each language. Keep Campfire Expanded above **G.A.M.M.A. No harmonica** in MO2 priority.
 
 Yanov table spots 05 and 09 can join the existing local camp.
 
@@ -17,8 +17,8 @@ Yanov table spots 05 and 09 can join the existing local camp.
 
 Истории в лагере рассказываются, только если рядом есть кто-то, кто может на них отреагировать; песни слушатели не нужны. Отряды, идущие рядом с вами, иногда рассказывают анекдот на ходу (никогда в бою, на бегу или в одиночку). После боя NPC ждёт 30 секунд (MCM), прежде чем рассказать историю или анекдот либо сыграть песню. Настройки в MCM, страница Campfire Expanded: пауза между событиями лагеря, доля музыки, пауза после боя, анекдоты в пути и пауза для отряда.
 
-Анекдоты и вступления у костра есть на русском и украинском. В MCM, раздел «Язык озвучки», каждый язык можно выключить, а ползунком задать, сколько NPC шутят на украинском (по умолчанию 50 %), для всех или для каждой группировки. Длинные лагерные истории есть только на русском. При обновлении с 2.5.1 и старее выберите «Заменить» в MO2.
+Анекдоты и вступления у костра есть на русском и украинском. В MCM, раздел «Язык озвучки», каждый язык можно выключить, а ползунком задать, сколько NPC шутят на украинском (по умолчанию 50 %), для всех или для каждой группировки. Длинные лагерные истории есть только на русском. При обновлении с 2.6.0 и старее выберите «Заменить» в MO2.
 
-Наёмники говорят только по-английски: их анекдоты и вступления берутся из GAMMA, а в длинных лагерных историях, записанных только по-русски, они не участвуют. В приоритете MO2 держите Campfire Expanded выше **G.A.M.M.A. No harmonica**.
+Для наёмников в MCM есть отдельные переключатели английских и русских реплик. Английский (по умолчанию): анекдоты и вступления берутся из GAMMA, в длинных лагерных историях, записанных только по-русски, наёмники не участвуют. Русский: они рассказывают анекдоты на русском и участвуют в длинных историях. Если включены оба, на каждом языке говорит около половины наёмников. В приоритете MO2 держите Campfire Expanded выше **G.A.M.M.A. No harmonica**.
 
 Стойки у столов 05 и 09 на Янове могут участвовать в разговорах местного лагеря.

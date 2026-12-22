@@ -63,7 +63,7 @@
 		<text>Russian lines</text>
 	</string>
 	<string id="ui_mcm_campfire_expanded_lang_ru_desc">
-		<text>Jokes, intros and the long camp stories in Russian. The long stories exist only in Russian. With both languages off, camps tell nothing; songs still play. Mercs always speak English.</text>
+		<text>Jokes, intros and the long camp stories in Russian. The long stories exist only in Russian. With both languages off, only Mercs can still tell jokes and stories; songs still play. Mercs have their own switches below.</text>
 	</string>
 	<string id="ui_mcm_campfire_expanded_lang_ua">
 		<text>Ukrainian lines</text>
@@ -112,6 +112,21 @@
 	</string>
 	<string id="ui_mcm_campfire_expanded_ua_share_csky_desc">
 		<text>Share of Clear Sky who joke in Ukrainian. Used only with "Set share per faction" and both languages on.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_merc_title">
+		<text>Merc voice language</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_merc_en">
+		<text>Mercs: English lines</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_merc_en_desc">
+		<text>Camp and walking jokes of Mercs in English, from your installed Merc voices. English-speaking Mercs take no part in the long camp stories, which exist only in Russian.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_merc_ru">
+		<text>Mercs: Russian lines</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_merc_ru_desc">
+		<text>Camp and walking jokes of Mercs in Russian; these Mercs also tell and react to the long camp stories. With both on, about half of the Mercs speak each language and each keeps his own. With both off, Mercs tell nothing; songs and laughter stay. Combat shouts and greetings do not change.</text>
 	</string>
 	<string id="ui_mcm_campfire_expanded_debug_title">
 		<text>Debug</text>

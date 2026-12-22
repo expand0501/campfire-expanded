@@ -18,6 +18,8 @@ defaults = {
 	ua_share_army = 50,
 	ua_share_freedom = 50,
 	ua_share_csky = 50,
+	merc_en = true,       -- Merc jokes and intros in English
+	merc_ru = false,      -- Merc jokes, intros and long stories in Russian
 	debug = false,        -- extra log lines
 }
 
@@ -48,6 +50,8 @@ local function load_values()
 		ua_share = percent("ua_share"),
 		ua_per_faction = read("ua_per_faction") == true,
 		ua_share_by_faction = {},
+		merc_en = read("merc_en") == true,
+		merc_ru = read("merc_ru") == true,
 		fight_pause_ms = math.floor((tonumber(read("fight_pause")) or defaults.fight_pause) * 1000),
 		walk_talk = read("walk_talk") == true,
 		walk_pause_ms = math.floor((tonumber(read("walk_pause")) or defaults.walk_pause) * 1000),

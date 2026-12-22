@@ -51,15 +51,20 @@ Expand's requests: stories only when someone can react (songs always), songs nev
 - `campfire_expanded_fight.script`: fight times from `on_enemy_eval` (no polling), per NPC, not saved. A camp with a resting member and no other leader retries every 5 s (fixed) instead of starting a new full pause.
 - Expand tested 2.4.1 in game (2026-12-09).
 
-## Mercs speak English only (2.4.1)
+## Merc voice language (2.6.0, replaces the English-only rule of 2.4.1)
 
-- Fixed rule: `killer` community NPCs get no `strange_story_*` theme (teller or reaction): one shared Russian recording set, no English version installed (checked in profile `v39 - Dirt and Patches`). Check is in `sound_manager.can_play_theme`.
-- The mod ships no `killer_*` audio (Expand's OK to delete the 12 files, 2026-12-09); Merc jokes and intros come from the install. Expand tested 2.4.1 in game (2026-12-09).
+- Rules approved by Expand on 2026-12-22 (`merc_theme` in `campfire_expanded_language.script`; MCM `merc_en` on, `merc_ru` off). Mercs (`killer`) ignore `lang_ru` / `lang_ua`.
+  - English only: installed Merc jokes and intros (`joke`, `intro_joke`), no `strange_story_*` (teller or reaction; no English version exists).
+  - Russian only: `campfire_expanded_joke_merc_ru` / `_intro_joke_merc_ru`, plus the long stories.
+  - Both: one language per Merc, `(id * 61) % 100 < 50` = Russian (fixed). Both off: no jokes or stories; songs and laughter stay.
+- The 12 recordings removed in 2.4.1 are back in `human\killer_1\talk\campfire_expanded_ru\`, shared by all Merc voices (`npc_prefix = false`), so they never override the English files.
+- Out of scope: combat shouts and greetings (other mods).
+- Open: in-game test; Expand to confirm by ear that the 12 recordings are Russian, not Ukrainian (not checked).
 
 ## 2.5.0 voice language (2026-12-12)
 
 - The original recordings mix Russian and Ukrainian: 176 files are byte-identical to the `human_ukr` sets of AnomalyVoiceMixer / RU_UA Voice Profiles. They live in `human\<voice>\talk\campfire_expanded_ua\` (themes `campfire_expanded_joke_ua`, `campfire_expanded_intro_joke_ua`).
-- Rules (`campfire_expanded_language.script`; MCM `lang_ru`, `lang_ua` on, `ua_share` 50, `ua_per_faction` off, five faction shares): one language per NPC (`(id * 61) % 100 < share`). A voice set needs Ukrainian jokes and intros, else Russian (so `ecolog_3` is Russian only; its 5 Ukrainian intros are unused). Russian off: no long stories, and NPCs without Ukrainian tell nothing. NPCs given a `human_ukr` voice by a voice mod follow the Ukrainian switch. Mercs stay English.
+- Rules (`campfire_expanded_language.script`; MCM `lang_ru`, `lang_ua` on, `ua_share` 50, `ua_per_faction` off, five faction shares): one language per NPC (`(id * 61) % 100 < share`). A voice set needs Ukrainian jokes and intros, else Russian (so `ecolog_3` is Russian only; its 5 Ukrainian intros are unused). Russian off: no long stories, and NPCs without Ukrainian tell nothing. NPCs given a `human_ukr` voice by a voice mod follow the Ukrainian switch. Mercs have their own switches (above).
 - Expand tested 2.5.0 in game (2026-12-12); released as v2.5.0.
 
 ## Accordion tracks (2.5.1)
