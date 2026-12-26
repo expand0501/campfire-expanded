@@ -77,7 +77,7 @@ function action_walker_activity:execute()
 	local camp_id = camp and camp.id
 	if self.camp_id ~= camp_id then
 		local npc_id = npc:id()
-		local previous = sr_camp.get_camp(self.camp_id)
+		local previous = self.camp_id and sr_camp.get_camp(self.camp_id)
 		if previous then previous:unregister_npc(npc_id) end
 		self.camp_id = camp_id
 		if camp then camp:register_npc(npc_id) end
@@ -93,7 +93,7 @@ function action_walker_activity:execute()
 end
 
 function action_walker_activity:update()
-	local camp = sr_camp.get_camp(self.camp_id)
+	local camp = self.camp_id and sr_camp.get_camp(self.camp_id)
 	if not camp then return end
 
 	local camp_action, is_director = camp:get_camp_action(self.object:id())
@@ -122,7 +122,7 @@ function action_walker_activity:position_riched()
 end
 
 function action_walker_activity:net_destroy(npc)
-	local camp = sr_camp.get_camp(self.camp_id)
+	local camp = self.camp_id and sr_camp.get_camp(self.camp_id)
 	self.camp_id = nil
 	if camp and npc then camp:unregister_npc(npc:id()) end
 end

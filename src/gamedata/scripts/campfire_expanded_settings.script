@@ -77,5 +77,9 @@ local function on_option_change()
 end
 
 function on_game_start()
+	-- GAMMA's "No harmonica" ships its own sr_camp.script; when it wins, the camp features are off.
+	if not sr_camp.get_camp then
+		printf("![Campfire Expanded] Another mod overwrites sr_camp.script (G.A.M.M.A. No harmonica?). Move Campfire Expanded to the bottom of the MO2 mod list.")
+	end
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

@@ -77,3 +77,8 @@ Expand confirmed that the original Campfire Expanded author gave him permission 
 
 ## More detail (read only the section the task needs)
 - `docs/history.md` (versions, build progress, test runs, regression plans): "Test plan"; "Validation"; "Reliability follow-up"; "Simplification pass"; "2.2.4 review follow-up"; "2.2.5 group sound slot"; "2.2.6 late camp zone"
+
+## Load order (2.6.1)
+
+- Must sit below G.A.M.M.A. No harmonica in MO2: that mod ships `sr_camp.script` and `xr_campfire_point.script` too. The installer's info entry and both readmes say "bottom of the MO2 list".
+- When it wins anyway: `xr_walker` calls `sr_camp.get_camp` only with a `camp_id` (the stock camp has no `id`, so walkers join no camp and nothing crashes) and `campfire_expanded_settings` logs one warning at game start. Player crash report 2026-12-26; the mixed state is traced in code, not tested in game.

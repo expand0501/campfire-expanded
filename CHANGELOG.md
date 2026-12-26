@@ -1,5 +1,10 @@
 # Campfire Expanded changelog
 
+## 2.6.1
+
+- Fix a crash (`xr_walker.script:125`, `get_camp` is nil) when another mod, such as G.A.M.M.A. No harmonica, overwrites the mod's `sr_camp.script`. The game now keeps running and the log names the wrong load order; camp stories and songs still need Campfire Expanded below that mod in MO2.
+- The installer and readme now say to put the mod at the bottom of the MO2 mod list.
+
 ## 2.6.0
 
 - New MCM section "Merc voice language": English lines (on by default) and Russian lines (off by default). With both on, about half of the Mercs speak each language, and each Merc keeps one.

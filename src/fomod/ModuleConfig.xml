@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://qconsulting.ca/fo3/ModConfig5.0.xsd">
-  <moduleName>Campfire Expanded for GAMMA 2.6.0</moduleName>
+  <moduleName>Campfire Expanded for GAMMA 2.6.1</moduleName>
   <requiredInstallFiles>
     <folder source="gamedata" destination="gamedata" priority="0" />
     <file source="README.md" destination="README.md" priority="0" />
@@ -8,6 +8,19 @@
   <installSteps order="Explicit">
     <installStep name="Campfire Expanded">
       <optionalFileGroups order="Explicit">
+        <group name="Load order / Порядок модов" type="SelectAll">
+          <plugins order="Explicit">
+            <plugin name="Put this mod at the BOTTOM of the MO2 mod list / Поставьте мод в САМЫЙ НИЗ списка MO2">
+              <description>IMPORTANT: after installing, sort the left panel of MO2 by priority and drag Campfire Expanded to the bottom of the mod list. It must be below "G.A.M.M.A. No harmonica", which overwrites its scripts otherwise: camp stories and songs will not work properly.
+
+ВАЖНО: после установки отсортируйте левую панель MO2 по приоритету и перетащите Campfire Expanded в самый низ списка модов. Мод должен стоять ниже «G.A.M.M.A. No harmonica», иначе тот перезапишет его скрипты, и истории и песни у костра не будут нормально работать.</description>
+              <files />
+              <typeDescriptor>
+                <type name="Required" />
+              </typeDescriptor>
+            </plugin>
+          </plugins>
+        </group>
         <group name="Optional music / Дополнительная музыка" type="SelectAny">
           <plugins order="Explicit">
             <plugin name="Additional Music v2 / Дополнительная музыка v2">
