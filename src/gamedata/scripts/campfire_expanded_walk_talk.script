@@ -17,12 +17,19 @@ local next_update = 0
 local talk              -- {manager = sound_manager, squad_id = number}
 local squad_ready = {}  -- squad id -> time_global() when that squad may talk again
 
--- May this NPC take part (start or keep talking)? Not fighting, alerted, running, wounded, in a dialog or at a camp.
-function can_talk(npc_id)
+-- May this NPC keep talking? Not fighting, alerted, running, wounded, in a dialog or mourning. Sitting down at a camp
+-- does not cut the joke off: the camp waits for its end (talks_in_camp).
+local function can_continue(npc_id)
 	local st = npc_id and db.storage[npc_id]
 	local npc = st and st.object
-	return npc and not st.registred_camp and npc:alive() and not npc:best_enemy() and npc:movement_type() ~= run and
-		npc:mental_state() ~= danger and not IsWounded(npc) and not xr_meet.is_meet(npc) or false
+	return npc and npc:alive() and not npc:best_enemy() and npc:movement_type() ~= run and
+		npc:mental_state() ~= danger and not IsWounded(npc) and not xr_meet.is_meet(npc) and
+		not campfire_expanded_mourning.in_grief(npc_id) or false
+end
+
+-- May this NPC take part in a new talk? Members of a camp talk there.
+function can_talk(npc_id)
+	return can_continue(npc_id) and not db.storage[npc_id].registred_camp
 end
 
 -- A squad with a walking teller and at least one walking listener close to him, near the player.
@@ -79,7 +86,7 @@ end
 local function start_talk(now)
 	local squad_id, teller_id, roster = find_talk(now)
 	if not squad_id then return end
-	local manager = sound_manager.sound_manager("walk_talk", roster, can_talk)
+	local manager = sound_manager.sound_manager("walk_talk", roster, can_continue)
 	manager:set_storyteller(teller_id)
 	-- Refused while another NPC tells a joke: try again at the next search.
 	if not manager:set_story(talk_story) then return end
@@ -114,6 +121,16 @@ end
 -- The squad and teller of the joke being told, or nil.
 function current_talk()
 	if talk then return talk.squad_id, talk.manager.storyteller end
+end
+
+-- Is a member of this camp taking part in the walking joke being told?
+function talks_in_camp(camp_id)
+	if not talk then return false end
+	for npc_id in pairs(talk.manager.npc) do
+		local st = db.storage[npc_id]
+		if st and st.registred_camp == camp_id then return true end
+	end
+	return false
 end
 
 -- Called by campfire_expanded_settings after MCM Apply.

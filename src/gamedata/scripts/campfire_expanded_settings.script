@@ -6,6 +6,11 @@ defaults = {
 	pause_min = 25,       -- seconds between camp events, lower bound
 	pause_max = 120,      -- seconds between camp events, upper bound
 	music_share = 35,     -- % of camp events that are music (0 = stories only, 100 = music only)
+	night_music = true,   -- songs are more likely at night
+	music_volume = 100,   -- % volume of the Additional Music recordings
+	grief_pause = 3,      -- minutes a camp mourns a dead member (0 = off)
+	grief_songs = true,   -- a mourning camp may play songs
+	requests = true,      -- the player can ask a camp for a song or a story
 	fight_pause = 30,     -- seconds after a fight before an NPC leads a story, joke or song (0 = no pause)
 	walk_talk = true,     -- squads tell jokes while walking
 	walk_pause = 180,     -- seconds before the same squad tells another walking joke
@@ -45,6 +50,11 @@ local function load_values()
 		pause_min_ms = pause_min,
 		pause_max_ms = math.max(pause_min, pause_max),
 		music_share = percent("music_share"),
+		requests = read("requests") == true,
+		night_music = read("night_music") == true,
+		music_volume = percent("music_volume") / 100,
+		grief_ms = math.floor((tonumber(read("grief_pause")) or defaults.grief_pause) * 60000),
+		grief_songs = read("grief_songs") == true,
 		lang_ru = read("lang_ru") == true,
 		lang_ua = read("lang_ua") == true,
 		ua_share = percent("ua_share"),
@@ -76,10 +86,16 @@ local function on_option_change()
 	campfire_expanded_walk_talk.on_settings_changed(values)
 end
 
+local function show_conflict()
+	UnregisterScriptCallback("actor_on_first_update", show_conflict)
+	news_manager.send_tip(db.actor, "campfire_expanded_load_order", 5, nil, 20000)
+end
+
 function on_game_start()
 	-- GAMMA's "No harmonica" ships its own sr_camp.script; when it wins, the camp features are off.
 	if not sr_camp.get_camp then
 		printf("![Campfire Expanded] Another mod overwrites sr_camp.script (G.A.M.M.A. No harmonica?). Move Campfire Expanded to the bottom of the MO2 mod list.")
+		RegisterScriptCallback("actor_on_first_update", show_conflict)
 	end
 	RegisterScriptCallback("on_option_change", on_option_change)
 end

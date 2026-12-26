@@ -32,6 +32,24 @@
 	<string id="ui_mcm_campfire_expanded_music_share_desc">
 		<text>Chance that a camp's next event is a guitar or harmonica song instead of a story. 0 = stories only, 100 = music only. If nobody at the camp can do the chosen kind, the other kind plays.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_night_music">
+		<text>More music at night</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_night_music_desc">
+		<text>From 21:00 to 05:00 camps choose songs more often than the music share says (35 % becomes about 67 %). Off = the same share all day. A share of 0 stays 0.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_volume">
+		<text>Additional music volume (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_volume_desc">
+		<text>Volume of the recordings from the installer's Additional Music option. The game's own songs do not change. Applies from the next song.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_requests">
+		<text>Ask for a song or story</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_requests_desc">
+		<text>Adds two topics to the dialog of NPCs at a camp: ask for a song or for a story. The NPC you ask does it after you close the dialog, or another one at the camp if he can't. Each camp grants one request every 5 minutes. With a music share of 0 songs are not offered, with 100 stories are not.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_fight_title">
 		<text>After a fight</text>
 	</string>
@@ -40,6 +58,21 @@
 	</string>
 	<string id="ui_mcm_campfire_expanded_fight_pause_desc">
 		<text>Seconds an NPC waits after fighting before telling a story or joke or playing a song. Others who did not fight can still do so. 0 = no pause.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_title">
+		<text>After a death</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_pause">
+		<text>Mourning time (min)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_pause_desc">
+		<text>When a camp member dies, the others wait until the fight is over and one of them says a few words. For this many minutes the camp then tells no jokes, only a story that fits. 0 = off.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_songs">
+		<text>Songs while mourning</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_songs_desc">
+		<text>A mourning camp may still play the guitar or harmonica. Off = no songs during the mourning time.</text>
 	</string>
 	<string id="ui_mcm_campfire_expanded_walk_title">
 		<text>Walking squads</text>
@@ -136,5 +169,8 @@
 	</string>
 	<string id="ui_mcm_campfire_expanded_debug_desc">
 		<text>Writes camp events and walking jokes to the game log (tag [Campfire Expanded]). For bug reports.</text>
+	</string>
+	<string id="campfire_expanded_load_order">
+		<text>Campfire Expanded: another mod overwrites its scripts, so camp stories and songs do not work properly. In MO2 move Campfire Expanded to the bottom of the mod list, below G.A.M.M.A. No harmonica, and restart the game.</text>
 	</string>
 </string_table>

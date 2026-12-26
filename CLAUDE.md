@@ -82,3 +82,9 @@ Expand confirmed that the original Campfire Expanded author gave him permission 
 
 - Must sit below G.A.M.M.A. No harmonica in MO2: that mod ships `sr_camp.script` and `xr_campfire_point.script` too. The installer's info entry and both readmes say "bottom of the MO2 list".
 - When it wins anyway: `xr_walker` calls `sr_camp.get_camp` only with a `camp_id` (the stock camp has no `id`, so walkers join no camp and nothing crashes) and `campfire_expanded_settings` logs one warning at game start. Player crash report 2026-12-26; the mixed state is traced in code, not tested in game.
+
+## 3.0.0 (built 2026-12-26, not published)
+
+- What is agreed, open and rejected: `docs/plan-3.0.0.md`. 2.6.1 is committed but not published; its fix ships with 3.0.0. In-game autotests of 3.0.0 (2026-12-26): 14 of 15 scenarios have passed; open: `camp_grief`, i.e. the end of mourning and the story after a death (`docs/history.md`, "3.0.0 test runs").
+- New files: `campfire_expanded_mourning.script` (after a death), `campfire_expanded_grief_lines.script` (burial lines, copy of the list in Corpse Dragging's `cdr_lines.script`: change both). Offline tests: `tests/unit/camp_test.lua`.
+- Asking a camp (MCM `requests`, on): `campfire_expanded_request.script` (topics, answers), `dialogs_campfire_expanded.xml`, `CCampManager:ask` / `serve_request` in `sr_camp.script`. The asked NPC leads the event if he can; another member only when he can't or stays busy 10 s after the talk (fixed; Expand 2026-12-26).

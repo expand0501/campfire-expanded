@@ -32,6 +32,24 @@
 	<string id="ui_mcm_campfire_expanded_music_share_desc">
 		<text>Вероятность, что следующим событием лагеря будет песня на гитаре или губной гармошке, а не история. 0 = только истории, 100 = только музыка. Если в лагере никто не может выполнить выбранное, звучит другое.</text>
 	</string>
+	<string id="ui_mcm_campfire_expanded_night_music">
+		<text>Больше музыки ночью</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_night_music_desc">
+		<text>С 21:00 до 05:00 в лагерях чаще играют, чем задано долей музыки (35 % превращаются примерно в 67 %). Выкл. = одинаковая доля весь день. Доля 0 остаётся 0.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_volume">
+		<text>Громкость дополнительной музыки (%)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_music_volume_desc">
+		<text>Громкость записей из опции Additional Music в установщике. Песни самой игры не меняются. Действует со следующей песни.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_requests">
+		<text>Просить песню или историю</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_requests_desc">
+		<text>Добавляет две темы в диалог с NPC в лагере: попросить песню или историю. После разговора её исполнит сам NPC, а если он не может - другой в лагере. Каждый лагерь выполняет одну просьбу в 5 минут. При доле музыки 0 нельзя просить песни, при 100 - истории.</text>
+	</string>
 	<string id="ui_mcm_campfire_expanded_fight_title">
 		<text>После боя</text>
 	</string>
@@ -40,6 +58,21 @@
 	</string>
 	<string id="ui_mcm_campfire_expanded_fight_pause_desc">
 		<text>Сколько секунд после боя NPC ждёт, прежде чем рассказать историю или анекдот либо сыграть песню. Те, кто не участвовал в бою, могут делать это сразу. 0 = без паузы.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_title">
+		<text>После гибели товарища</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_pause">
+		<text>Время траура (мин)</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_pause_desc">
+		<text>Когда гибнет кто-то из лагеря, остальные ждут конца боя, и один из них говорит пару слов. Затем столько минут в лагере не шутят, а рассказывают только подходящую историю. 0 = выключено.</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_songs">
+		<text>Песни во время траура</text>
+	</string>
+	<string id="ui_mcm_campfire_expanded_grief_songs_desc">
+		<text>В лагере по-прежнему могут играть на гитаре или гармонике. Выкл. = без песен, пока идёт траур.</text>
 	</string>
 	<string id="ui_mcm_campfire_expanded_walk_title">
 		<text>Отряды в пути</text>
@@ -136,5 +169,8 @@
 	</string>
 	<string id="ui_mcm_campfire_expanded_debug_desc">
 		<text>Пишет события лагерей и анекдоты в пути в лог игры (метка [Campfire Expanded]). Для отчётов об ошибках.</text>
+	</string>
+	<string id="campfire_expanded_load_order">
+		<text>Campfire Expanded: другой мод перезаписывает его скрипты, поэтому истории и песни у костра работают неправильно. В MO2 поставьте Campfire Expanded в самый низ списка модов, ниже G.A.M.M.A. No harmonica, и перезапустите игру.</text>
 	</string>
 </string_table>

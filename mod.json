@@ -1,6 +1,6 @@
 {
   "name": "Campfire Expanded",
-  "version": "2.6.1",
+  "version": "3.0.0",
   "zip": "Campfire_Expanded_by_Expand_{version}",
   "versionFiles": [
     "src/README.md",

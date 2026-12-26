@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Campfire Expanded for GAMMA by Expand - asking a camp for a song or a story -->
+<string_table>
+	<string id="st_campfire_expanded_ask_song">
+		<text>Play something.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_song_polite">
+		<text>Play something.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_story">
+		<text>Tell us something.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_story_polite">
+		<text>Tell us something.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_1">
+		<text>All right. Give us a minute.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_2">
+		<text>Fine. Sit down, then.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_2_polite">
+		<text>Fine. Sit down, then.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_1">
+		<text>All right. Listen, then.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_1_polite">
+		<text>All right. Listen, then.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_2">
+		<text>Fine. There's one.</text>
+	</string>
+	<string id="st_campfire_expanded_nobody_song">
+		<text>Nobody here plays.</text>
+	</string>
+	<string id="st_campfire_expanded_nobody_story">
+		<text>Not here. Nobody's got anything to tell.</text>
+	</string>
+	<string id="st_campfire_expanded_busy">
+		<text>Let this one finish first.</text>
+	</string>
+	<string id="st_campfire_expanded_again">
+		<text>Again? Come back later.</text>
+	</string>
+	<string id="st_campfire_expanded_again_polite">
+		<text>Again? Come back later.</text>
+	</string>
+	<string id="st_campfire_expanded_fight">
+		<text>Not now. The fight's barely over.</text>
+	</string>
+	<string id="st_campfire_expanded_mourning">
+		<text>Not now. We just lost one of ours.</text>
+	</string>
+</string_table>

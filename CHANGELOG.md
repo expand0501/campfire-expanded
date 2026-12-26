@@ -1,6 +1,21 @@
 # Campfire Expanded changelog
 
-## 2.6.1
+## 3.0.0
+
+New:
+- Ask an NPC sitting at a camp for a song or a story (two new dialog topics). He does it after you close the dialog, or another one at the camp if he can't. One request per camp every 5 minutes. MCM: "Ask for a song or story", on by default.
+- After a death at a camp the others wait until the fight is over, and one of them says a few words. For 3 minutes the camp then tells no jokes, only a story that fits (long stories exist only in Russian). MCM: "Mourning time" (0 = off) and "Songs while mourning" (on).
+- More music at night: from 21:00 to 05:00 camps choose songs more often. MCM switch, on by default.
+- MCM slider for the volume of the Additional Music recordings.
+- Fewer repeats: camps avoid the stories and Additional Music songs played recently.
+- A message on screen after loading a save when another mod, such as G.A.M.M.A. No harmonica, overwrites the mod's scripts.
+
+Fixed:
+- A joke told on the way no longer breaks off when the teller sits down at a camp.
+- Crash (`xr_walker.script:125`, `get_camp` is nil) when another mod overwrites the mod's `sr_camp.script`. Camp stories and songs still need Campfire Expanded below that mod in MO2.
+- The installer and readme now say to put the mod at the bottom of the MO2 mod list.
+
+## 2.6.1 (not published, part of 3.0.0)
 
 - Fix a crash (`xr_walker.script:125`, `get_camp` is nil) when another mod, such as G.A.M.M.A. No harmonica, overwrites the mod's `sr_camp.script`. The game now keeps running and the log names the wrong load order; camp stories and songs still need Campfire Expanded below that mod in MO2.
 - The installer and readme now say to put the mod at the bottom of the MO2 mod list.

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="windows-1251"?>
+
+<!-- Campfire Expanded for GAMMA by Expand - asking a camp for a song or a story -->
+<string_table>
+	<string id="st_campfire_expanded_ask_song">
+		<text>Сыграй что-нибудь.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_song_polite">
+		<text>Сыграйте что-нибудь.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_story">
+		<text>Расскажи что-нибудь.</text>
+	</string>
+	<string id="st_campfire_expanded_ask_story_polite">
+		<text>Расскажите что-нибудь.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_1">
+		<text>Ладно. Сейчас.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_2">
+		<text>Можно. Садись тогда.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_song_2_polite">
+		<text>Можно. Садитесь тогда.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_1">
+		<text>Ладно. Слушай тогда.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_1_polite">
+		<text>Хорошо. Слушайте тогда.</text>
+	</string>
+	<string id="st_campfire_expanded_yes_story_2">
+		<text>Можно. Есть одна.</text>
+	</string>
+	<string id="st_campfire_expanded_nobody_song">
+		<text>Здесь никто не играет.</text>
+	</string>
+	<string id="st_campfire_expanded_nobody_story">
+		<text>Не здесь. Рассказывать некому.</text>
+	</string>
+	<string id="st_campfire_expanded_busy">
+		<text>Пусть сначала это закончится.</text>
+	</string>
+	<string id="st_campfire_expanded_again">
+		<text>Опять? Попозже подходи.</text>
+	</string>
+	<string id="st_campfire_expanded_again_polite">
+		<text>Опять? Подойдите попозже.</text>
+	</string>
+	<string id="st_campfire_expanded_fight">
+		<text>Не сейчас. Только из боя.</text>
+	</string>
+	<string id="st_campfire_expanded_mourning">
+		<text>Не сейчас. Мы только что своего потеряли.</text>
+	</string>
+</string_table>

@@ -59,6 +59,20 @@ local music_packs = {
 	play_harmonica = {prefix = "harmonica_", first = 19, count = 20},
 }
 
+
+-- The last added recordings of all camps are skipped: up to 30, at most half of the pack.
+local recent_music_limit = 30
+local function fresh_recording(pack, selected)
+	local recent = pack.recent or {}
+	pack.recent = recent
+	local used = {}
+	for i = 1, #recent do used[recent[i]] = true end
+	while used[selected] do selected = selected % pack.count + 1 end
+	recent[#recent + 1] = selected
+	if #recent > math.min(recent_music_limit, math.floor(pack.count / 2)) then table.remove(recent, 1) end
+	return selected
+end
+
 function sound_manager:play_extended_music(npc_id, theme)
 	local pack = music_packs[theme]
 	if not pack then return false end
@@ -79,6 +93,7 @@ function sound_manager:play_extended_music(npc_id, theme)
 	local stock_count = registered.max + 1
 	local selected = math.random(stock_count + pack.count) - stock_count
 	if selected <= 0 then return false end
+	selected = fresh_recording(pack, selected)
 
 	local storage = db.storage[npc_id]
 	local npc = storage and storage.object
@@ -97,6 +112,8 @@ function sound_manager:play_extended_music(npc_id, theme)
 	end
 
 	sound:play_at_pos(npc, npc:position(), 0, sound_object.s3d)
+	local volume = campfire_expanded_settings.get().music_volume
+	if volume < 1 then sound.volume = volume end
 	self.music = {npc_id = npc_id, sound = sound, path = path}
 	return true
 end
@@ -214,7 +231,7 @@ function sound_manager:update()
 			self.busy_since = self.busy_since or now
 			local limit = teller_slot_busy(npc_id, phrase.theme) and group_blocked_retry_ms or blocked_retry_ms
 			if now - self.busy_since >= limit then
-				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s after %d s (%s)", self.story.id,
+				printf("[Campfire Expanded] Story %s could not start theme %s for NPC %s after %s s (%s)", self.story.id,
 					phrase.theme, npc_id, limit / 1000, limit == group_blocked_retry_ms and "slot busy" or "rejected")
 				self:cancel_story()
 			end

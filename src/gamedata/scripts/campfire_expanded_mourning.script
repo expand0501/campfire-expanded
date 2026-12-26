@@ -1,0 +1,109 @@
+-- Campfire Expanded for GAMMA by Expand
+-- After a member dies (MCM: minutes, songs on/off) a camp waits until its members are out of the fight, one of them says a
+-- burial line, and for the set time the camp tells no jokes, only one of the stories below. Its members tell no walking
+-- jokes either. The time counts from the end of the fight; another death starts it again. Not saved.
+
+stories = {"s_story_4", "s_story_8", "s_story_9"} -- the Dark Stalker, Lianov's group, the stalker lost at the Radar
+
+local member_window = 300000 -- ms; an NPC who left the camp (to fight) this recently still counts as its member
+local fight_limit = 600000   -- ms; a camp that finds no peace for this long after a death forgets it
+local check_interval = 1000  -- ms between looks whether the fight is over
+
+local griefs = {}                  -- camp id -> {died, calm_at, next_check, interrupt, speech, story_told}
+local left_camp, left_at = {}, {}  -- npc id -> the last camp he left, and when
+
+function member_left(npc_id, camp_id)
+	left_camp[npc_id] = camp_id
+	left_at[npc_id] = time_global()
+end
+
+-- The camp this NPC left within the last few minutes, or nil.
+function recent_camp(npc_id)
+	if left_at[npc_id] and time_global() - left_at[npc_id] <= member_window then return left_camp[npc_id] end
+end
+
+local function current(camp_id, now)
+	local grief = camp_id and griefs[camp_id]
+	if not grief then return end
+	local length = campfire_expanded_settings.get().grief_ms
+	local over
+	if grief.calm_at then
+		over = now - grief.calm_at >= length
+	else
+		over = length <= 0 or now - grief.died >= fight_limit
+	end
+	if over then
+		griefs[camp_id] = nil
+		return
+	end
+	return grief
+end
+
+-- Does this NPC belong to a mourning camp?
+function in_grief(npc_id)
+	if not next(griefs) then return false end
+	local st = db.storage[npc_id]
+	local camp_id = st and st.registred_camp
+	local grief = current(camp_id or left_camp[npc_id], time_global())
+	return grief ~= nil and (camp_id ~= nil or left_at[npc_id] >= grief.died - member_window)
+end
+
+-- Members who left their seats to fight count too.
+local function all_rested(camp, grief)
+	for npc_id in pairs(camp.npc) do
+		if not campfire_expanded_fight.rested(npc_id) then return false end
+	end
+	for npc_id, camp_id in pairs(left_camp) do
+		if camp_id == camp.id and left_at[npc_id] >= grief.died - member_window and
+			not campfire_expanded_fight.rested(npc_id) then return false end
+	end
+	return true
+end
+
+-- From the camp's update. Returns its grief, if any, and whether the camp must start nothing now.
+function update(camp, now)
+	local grief = current(camp.id, now)
+	if not grief then return end
+	if not grief.calm_at then
+		if now < grief.next_check then return grief, true end
+		grief.next_check = now + check_interval
+		if not all_rested(camp, grief) then return grief, true end
+		grief.calm_at = now
+		grief.speech = campfire_expanded_grief_lines.start(camp:eligible_members(), now)
+	end
+	if grief.speech then
+		if campfire_expanded_grief_lines.step(grief.speech, now) then return grief, true end
+		grief.speech = nil
+	end
+	return grief
+end
+
+local function on_death(npc_id)
+	if campfire_expanded_settings.get().grief_ms <= 0 then return end
+	local now = time_global()
+	local st = db.storage[npc_id]
+	local camp_id = st and st.registred_camp or recent_camp(npc_id)
+	if not camp_id then return end
+	griefs[camp_id] = {died = now, next_check = now + check_interval, interrupt = true}
+	campfire_expanded_settings.log("Camp %s mourns NPC %s", camp_id, npc_id)
+end
+
+-- The first callback misses deaths without a killer (anomalies), the second NPCs without a squad. Both may report one death.
+local function npc_on_death(npc)
+	if npc then on_death(npc:id()) end
+end
+
+local function squad_on_npc_death(_, se_npc)
+	if se_npc then on_death(se_npc.id) end
+end
+
+local function reset()
+	griefs = {}
+	left_camp, left_at = {}, {}
+end
+
+function on_game_start()
+	RegisterScriptCallback("npc_on_death_callback", npc_on_death)
+	RegisterScriptCallback("squad_on_npc_death", squad_on_npc_death)
+	RegisterScriptCallback("actor_on_net_destroy", reset)
+end

@@ -1,4 +1,4 @@
--- Campfire Expanded for GAMMA v2.6.1
+-- Campfire Expanded for GAMMA v3.0.0
 -- Camp manager: after a pause (MCM) a camp picks its next event, a story or a song, and the NPC who leads it
 -- (the director). Based on the vanilla sr_camp.script; binder: bind_camp.script, seats: xr_animpoint,
 -- xr_campfire_point, xr_walker.
@@ -8,13 +8,22 @@
 -- timed out with the director still in the instrument action).
 local instrument_start_timeout = 45000
 local story_start_delay = 5000
+local quiet_gap = 5000     -- ms between a walking joke or burial line and the next camp event
+local request_pause = 300000 -- ms between two requests of the player at one camp
+local request_limit = 30000  -- ms after the talk to find someone who can start the requested event
+local request_own = 10000    -- ms after the talk the asked NPC gets to do it himself, if he was able to
+local recent_limit = 5     -- long stories not told again, counted over all camps
 local rest_retry = 5000   -- ms before the next try when someone is still resting after a fight
 local start_timeouts = {story = story_start_delay, guitar = instrument_start_timeout, harmonica = instrument_start_timeout}
+
+-- More music at night (MCM switch): hours, and the part of the non-music share that turns into music (35 % -> 67 %).
+local night_from, night_to, night_boost = 21, 5, 0.5
 
 local npc_role = {noone=0, listener=1, director=2}
 local camp_ini = ini_file("scripts\\camp.ltx")
 -- Read the configured story list and give jokes a modest extra weight.
 local configured_stories = parse_names(camp_ini:r_string_ex("camp", "stories") or "test_story")
+local joke_story = "test_story"
 local story_table = {}
 for i = 1, #configured_stories do
 	story_table[#story_table + 1] = configured_stories[i]
@@ -22,7 +31,7 @@ end
 -- GAMMA has one joke sequence (test_story); four entries give it roughly 27%
 -- probability per story event while preserving all eleven ordinary stories.
 for i = 1, 3 do
-	story_table[#story_table + 1] = "test_story"
+	story_table[#story_table + 1] = joke_story
 end
 local guitar_table = parse_names(camp_ini:r_string_ex("camp", "guitar_themes") or "test_guitar")
 local harmonica_table = parse_names(camp_ini:r_string_ex("camp", "harmonica_themes") or "test_harmonica")
@@ -71,10 +80,30 @@ local function choose_song(npc_id, state)
 	if #choices > 0 then return choices[math.random(#choices)] end
 end
 
--- A story the teller can tell and at least one other speaker can react to.
-local function choose_story(teller_id, speakers)
+-- The last long stories of all camps, oldest first. Jokes are not listed: one sequence covers all their recordings.
+local recent_stories = {}
+
+local function is_recent(id)
+	for i = 1, #recent_stories do
+		if recent_stories[i] == id then return true end
+	end
+	return false
+end
+
+local function remember_story(id)
+	if id == joke_story then return end
+	for i = #recent_stories, 1, -1 do
+		if recent_stories[i] == id then table.remove(recent_stories, i) end
+	end
+	recent_stories[#recent_stories + 1] = id
+	if #recent_stories > recent_limit then table.remove(recent_stories, 1) end
+end
+
+-- A story the teller can tell and at least one other speaker can react to. A mourning camp tells one fitting story.
+local function choose_story(teller_id, speakers, grief)
+	if grief and grief.story_told then return end
 	local choices = {}
-	for _, id in ipairs(sequences_for("story")) do
+	for _, id in ipairs(grief and campfire_expanded_mourning.stories or sequences_for("story")) do
 		if sound_manager.can_tell_story(teller_id, id) then
 			for i = 1, #speakers do
 				local listener_id = speakers[i]
@@ -85,12 +114,23 @@ local function choose_story(teller_id, speakers)
 			end
 		end
 	end
-	if #choices > 0 then return choices[math.random(#choices)] end
+	if #choices == 0 then return end
+	local picked = choices[math.random(#choices)]
+	if not is_recent(picked) then return picked end
+	-- Swap a recent story for another long one, so the share of jokes stays the same.
+	local fresh = {}
+	for i = 1, #choices do
+		if choices[i] ~= joke_story and not is_recent(choices[i]) then fresh[#fresh + 1] = choices[i] end
+	end
+	return #fresh > 0 and fresh[math.random(#fresh)] or picked
 end
 
 --------------------------------------------------------------------------------
 -- CCampManager
 --------------------------------------------------------------------------------
+-- Defined below: story, guitar and harmonica roles from the seat's actions.
+local refresh_roles
+
 class "CCampManager"
 function CCampManager:__init(object)
 	self.object = object
@@ -122,13 +162,34 @@ function CCampManager:update()
 	end
 	if not next(self.npc) then return end
 
+	local now = time_global()
+	local grief, quiet = campfire_expanded_mourning.update(self, now)
+	self.grief = grief
+	if grief and grief.interrupt then
+		grief.interrupt = nil
+		self.request = nil
+		if self.active_state ~= "idle" then
+			self:reset_to_idle()
+			self:notify_members()
+		end
+	end
+
 	-- A story or song is playing: wait for its end.
 	if not self.sound_manager:is_finished() then
 		self.sound_manager:update()
 		return
 	end
 
-	local now = time_global()
+	-- Fighting after a death, a burial line or a walking joke whose teller sat down: start nothing until it is over.
+	if quiet or campfire_expanded_walk_talk.talks_in_camp(self.id) then
+		if self.active_state ~= "idle" then
+			self:reset_to_idle()
+			self:notify_members()
+		end
+		self.active_state_time = math.max(self.active_state_time, now + quiet_gap)
+		return
+	end
+
 	if self.active_state ~= "idle" then
 		if self.sequence_started then
 			-- The story or song is over: pause before the next one.
@@ -145,6 +206,8 @@ function CCampManager:update()
 		end
 		return
 	end
+
+	if self.request and self:serve_request(now) then return end
 
 	-- Someone is muttering an idle line: let him finish.
 	if self.idle_talker then
@@ -209,29 +272,40 @@ function CCampManager:reset_to_idle()
 end
 
 -- Who can lead each kind of event now: story tellers need a listener, musicians an instrument action and a song.
-function CCampManager:collect_directors()
+-- talker_id: a member in a dialog with the player (he may have left his seat for it) who counts as free.
+function CCampManager:collect_directors(talker_id)
 	local candidates = {story = {}, guitar = {}, harmonica = {}}
 	local speakers = self:eligible_members()
-	local resting = false
+	if talker_id then
+		for i = #speakers, 1, -1 do
+			if speakers[i] == talker_id then table.remove(speakers, i) end
+		end
+		speakers[#speakers + 1] = talker_id
+	end
+	local songs = not self.grief or campfire_expanded_settings.get().grief_songs
+	local resting = {} -- "story", "song": somebody could lead it, but is fresh from a fight
 	for i = 1, #speakers do
 		local npc_id = speakers[i]
 		local member = self.npc[npc_id]
 		local st = db.storage[npc_id]
 		local scheme = st and st.active_scheme and st[st.active_scheme]
+		if not member then
+			member = {}
+			refresh_roles(member, scheme and scheme.approved_actions, scheme and scheme.description)
+		end
 		local rested = campfire_expanded_fight.rested(npc_id)
-		if not rested then resting = true end
-		if scheme and rested then
-			if member.story == npc_role.director and #sequences_for("story") > 0 and choose_story(npc_id, speakers) then
-				candidates.story[#candidates.story + 1] = npc_id
+		if scheme then
+			if member.story == npc_role.director and #sequences_for("story") > 0 and choose_story(npc_id, speakers, self.grief) then
+				if rested then candidates.story[#candidates.story + 1] = npc_id else resting.story = true end
 			end
 			-- A seat that picked its armed pose keeps it (vanilla xr_animpoint), so it can't take an instrument.
 			local armed = scheme.description and scheme.base_action == scheme.description .. "_weapon"
-			if not armed then
+			if songs and not armed then
 				for _, state in ipairs(music_states) do
 					if member[state] == npc_role.director and sound_manager.can_play_theme(npc_id, instrument_themes[state]) and
 						choose_song(npc_id, state) then
 						local list = candidates[state]
-						list[#list + 1] = npc_id
+						if rested then list[#list + 1] = npc_id else resting.song = true end
 					end
 				end
 			end
@@ -241,10 +315,15 @@ function CCampManager:collect_directors()
 end
 
 -- Music share (MCM): the chance that the event is a song. When the chosen kind has nobody to lead it, the other kind
--- plays instead, except at 0 % (stories only) and 100 % (music only).
+-- plays instead, except at 0 % (stories only) and 100 % (music only). At night (MCM) the chance is higher. A mourning
+-- camp tells its story first.
 function CCampManager:start_next_event()
 	local settings = campfire_expanded_settings.get()
 	local share = settings.music_share
+	if settings.night_music and share > 0 then
+		local hour = level.get_time_hours()
+		if hour >= night_from or hour < night_to then share = share + (100 - share) * night_boost end
+	end
 	local candidates, resting = self:collect_directors()
 	local music = {}
 	for _, state in ipairs(music_states) do
@@ -253,14 +332,14 @@ function CCampManager:start_next_event()
 	local song = #music > 0 and share > 0 and music[math.random(#music)] or nil
 	local story = #candidates.story > 0 and share < 100 and "story" or nil
 	local state
-	if math.random(100) <= share then
+	if not (self.grief and story) and math.random(100) <= share then
 		state = song or story
 	else
 		state = story or song
 	end
 	if not state then
 		-- A full pause on top of the rest after a fight would keep the camp silent far too long.
-		if resting then
+		if next(resting) then
 			self.active_state_time = time_global() + rest_retry
 		else
 			self:enter_idle()
@@ -268,6 +347,81 @@ function CCampManager:start_next_event()
 		return
 	end
 	self:start_event(state, candidates[state])
+end
+
+local function index_of(list, value)
+	for i = 1, #list do
+		if list[i] == value then return i end
+	end
+end
+
+-- The player asks a member for a "song" or a "story" (campfire_expanded_request). Returns the answer: yes, mourning, busy,
+-- again, fight or nobody. The event starts after the dialog.
+function CCampManager:ask(kind, npc_id)
+	local now = time_global()
+	if self.grief and (kind == "story" or not campfire_expanded_settings.get().grief_songs) then return "mourning" end
+	if self.grief and not self.grief.calm_at then return "fight" end
+	if self.request or self.active_state ~= "idle" or campfire_expanded_walk_talk.talks_in_camp(self.id) then return "busy" end
+	if self.request_ready and now < self.request_ready then return "again" end
+
+	local candidates, resting = self:collect_directors(npc_id)
+	local able = kind == "story" and #candidates.story > 0 or
+		kind == "song" and #candidates.guitar + #candidates.harmonica > 0
+	if not able then
+		-- A story also needs a listener, so any member who fights or just fought can be the missing one.
+		if kind == "story" then
+			for id in pairs(self.npc) do
+				if not campfire_expanded_fight.rested(id) then return "fight" end
+			end
+		end
+		return resting[kind] and "fight" or "nobody"
+	end
+	local own = kind == "story" and index_of(candidates.story, npc_id) or
+		kind == "song" and (index_of(candidates.guitar, npc_id) or index_of(candidates.harmonica, npc_id))
+	self.request = {kind = kind, npc_id = npc_id, able = own}
+	self.request_ready = now + request_pause
+	campfire_expanded_settings.log("Camp %s: the player asks NPC %s for a %s", self.id, npc_id, kind)
+	return "yes"
+end
+
+-- Starts the requested event once the player has closed the dialog: the asked NPC leads it if he can. Returns false when the request is over.
+function CCampManager:serve_request(now)
+	local request = self.request
+	if db.actor and db.actor:is_talking() then
+		request.expires = nil
+		request.others_at = nil
+		return true
+	end
+	if request.next_try and now < request.next_try then return true end
+	request.next_try = now + 1000
+
+	-- The asked NPC may be the only one able to, and he is not free while he still faces the player.
+	local st = db.storage[request.npc_id]
+	if st and st.object and xr_meet.is_meet(st.object) then request.expires = nil end
+	request.expires = request.expires or now + request_limit
+	if now >= request.expires then
+		self.request = nil
+		self.request_ready = nil
+		campfire_expanded_settings.log("Camp %s drops the request for a %s: nobody can start it", self.id, request.kind)
+		return false
+	end
+
+	local candidates = self:collect_directors()
+	local states, own = {}, {}
+	for _, state in ipairs(request.kind == "story" and {"story"} or music_states) do
+		if #candidates[state] > 0 then states[#states + 1] = state end
+		if index_of(candidates[state], request.npc_id) then own[#own + 1] = state end
+	end
+	request.others_at = request.others_at or now + (request.able and request_own or 0)
+	if #own > 0 then
+		self:start_event(own[math.random(#own)], {request.npc_id})
+		self:notify_members()
+	elseif #states > 0 and now >= request.others_at then
+		local state = states[math.random(#states)]
+		self:start_event(state, candidates[state])
+		self:notify_members()
+	end
+	return true
 end
 
 function CCampManager:start_event(state, directors)
@@ -289,7 +443,7 @@ function CCampManager:set_story()
 	if self.active_state ~= "story" then return end
 	local director = self.director
 	local sequence = sound_manager.eligible_speaker(director) and campfire_expanded_fight.rested(director) and
-		choose_story(director, self:eligible_members())
+		choose_story(director, self:eligible_members(), self.grief)
 	self.sound_manager:set_storyteller(director)
 	if not sequence or not self.sound_manager:set_story(sequence) then
 		campfire_expanded_settings.log("Camp %s drops its story: no teller, listener or free voice slot", self.id)
@@ -297,6 +451,10 @@ function CCampManager:set_story()
 		self:notify_members()
 		return
 	end
+	remember_story(sequence)
+	self.request = nil
+	if self.grief then self.grief.story_told = true end
+	campfire_expanded_settings.log("Camp %s: NPC %s tells %s", self.id, director, sequence)
 	self.sequence_started = true
 	self.timeout = 0
 	self.sound_manager:update()
@@ -308,7 +466,7 @@ function CCampManager:get_camp_action(npc_id)
 end
 
 -- Roles from the seat's approved actions: sitting poses lead stories, instrument actions lead songs.
-local function refresh_roles(member, actions, description)
+function refresh_roles(member, actions, description)
 	local default_role = type(actions) == "table" and npc_role.listener or npc_role.noone
 	member.story = default_role
 	member.guitar = default_role
@@ -371,6 +529,7 @@ function CCampManager:unregister_npc(npc_id)
 		local meet = st.meet and st.meet.meet_manager
 		if meet then meet.npc_is_camp_director = false end
 	end
+	campfire_expanded_mourning.member_left(npc_id, self.id)
 	if self.idle_talker == npc_id then self.idle_talker = nil end
 	self.sound_manager:unregister_npc(npc_id)
 
@@ -455,6 +614,7 @@ local function start_instrument(npc, state)
 		camp:notify_members()
 		return
 	end
+	camp.request = nil
 	camp.sequence_started = true
 	camp.timeout = 0
 	campfire_expanded_settings.log("Camp %s: NPC %s plays %s", camp.id, npc_id, sequence)

@@ -1,0 +1,65 @@
+-- Campfire Expanded for GAMMA by Expand
+-- The player asks a camp member for a song or a story (MCM on/off). Dialogs: configs\gameplay\dialogs_campfire_expanded.xml.
+-- The camp decides and starts the event after the dialog: CCampManager:ask, sr_camp.script.
+-- Ecologists are addressed with the polite Russian form, so they have their own pair of dialogs.
+
+local topics = {"campfire_expanded_song", "campfire_expanded_story", "campfire_expanded_song_polite", "campfire_expanded_story_polite"}
+local polite_lines = {yes_song_2 = true, yes_story_1 = true, again = true} -- answers with a polite version
+
+local answer = "" -- what the NPC says next
+
+local function is_polite(npc)
+	return character_community(npc) == "ecolog"
+end
+
+-- The camp of this NPC. The talk can make him leave his seat: then the camp he just left, if he is still there.
+local function camp_of(npc)
+	if not sr_camp.get_camp then return end -- another mod's sr_camp.script
+	local npc_id = npc:id()
+	local st = db.storage[npc_id]
+	local camp = sr_camp.get_camp(st and st.registred_camp)
+	if camp then return camp end
+	camp = sr_camp.get_camp(campfire_expanded_mourning.recent_camp(npc_id))
+	return camp and camp.object and camp.object:inside(npc:position()) and camp or nil
+end
+
+local function offered(a, b, kind, polite)
+	local settings = campfire_expanded_settings.get()
+	if not settings.requests then return false end
+	if kind == "song" and settings.music_share <= 0 or kind == "story" and settings.music_share >= 100 then return false end
+	local npc = dialogs.who_is_npc(a, b)
+	return is_polite(npc) == polite and camp_of(npc) ~= nil
+end
+
+function song_offered(a, b) return offered(a, b, "song", false) end
+function story_offered(a, b) return offered(a, b, "story", false) end
+function song_offered_polite(a, b) return offered(a, b, "song", true) end
+function story_offered_polite(a, b) return offered(a, b, "story", true) end
+
+local function ask(a, b, kind)
+	local npc = dialogs.who_is_npc(a, b)
+	local camp = camp_of(npc)
+	local line = camp and camp:ask(kind, npc:id()) or "nobody"
+	if line == "yes" then
+		line = "yes_" .. kind .. "_" .. math.random(2)
+	elseif line == "nobody" then
+		line = "nobody_" .. kind
+	end
+	if polite_lines[line] and is_polite(npc) then line = line .. "_polite" end
+	answer = game.translate_string("st_campfire_expanded_" .. line)
+end
+
+function ask_song(a, b) ask(a, b, "song") end
+function ask_story(a, b) ask(a, b, "story") end
+
+function get_answer()
+	return answer
+end
+
+local function on_dialog_list(_, list)
+	for _, topic in ipairs(topics) do list:add(topic) end
+end
+
+function on_game_start()
+	RegisterScriptCallback("on_specific_character_dialog_list", on_dialog_list)
+end

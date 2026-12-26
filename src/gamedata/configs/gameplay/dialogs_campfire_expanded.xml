@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="windows-1251" ?>
+<game_dialogs>
+	<!-- Campfire Expanded for GAMMA by Expand: asking a camp for a song or a story (campfire_expanded_request.script) -->
+	<dialog id="campfire_expanded_song">
+		<precondition>campfire_expanded_request.song_offered</precondition>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_campfire_expanded_ask_song</text>
+				<action>campfire_expanded_request.ask_song</action>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<script_text>campfire_expanded_request.get_answer</script_text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+	<dialog id="campfire_expanded_story">
+		<precondition>campfire_expanded_request.story_offered</precondition>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_campfire_expanded_ask_story</text>
+				<action>campfire_expanded_request.ask_story</action>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<script_text>campfire_expanded_request.get_answer</script_text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+	<dialog id="campfire_expanded_song_polite">
+		<precondition>campfire_expanded_request.song_offered_polite</precondition>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_campfire_expanded_ask_song_polite</text>
+				<action>campfire_expanded_request.ask_song</action>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<script_text>campfire_expanded_request.get_answer</script_text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+	<dialog id="campfire_expanded_story_polite">
+		<precondition>campfire_expanded_request.story_offered_polite</precondition>
+		<phrase_list>
+			<phrase id="0">
+				<text>st_campfire_expanded_ask_story_polite</text>
+				<action>campfire_expanded_request.ask_story</action>
+				<next>1</next>
+			</phrase>
+			<phrase id="1">
+				<script_text>campfire_expanded_request.get_answer</script_text>
+			</phrase>
+		</phrase_list>
+	</dialog>
+</game_dialogs>
